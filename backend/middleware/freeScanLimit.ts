@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import fs from "fs";
 import { dataPath, writeJsonAtomic } from "../config/dataDir";
 
@@ -204,6 +205,49 @@ export function deleteFreeScanRecord(key: string): boolean {
   delete store[key];
   save(store);
   return true;
+}
+
+/* ---- the allowance survives deleting the account ----
+   Found in the 28 Nov 2026 audit: the monthly counter belongs to the ACCOUNT, and deleting the account wiped it, so
+   "use 100, delete, sign up again with the same email" gave another 100 for ever. So when an account is deleted its
+   counter for THIS month is kept under a one-way scramble of the email address (an HMAC: it cannot be turned back into
+   the address, and holds only a month and a number), and a new account for the same email picks it up again. It is
+   dropped by the ordinary clean-up soon after the month ends (purgeFreeScanRecords), and a counter that is zero, or
+   from an earlier month, is simply deleted as before. */
+const emailCounterKey = (email: string) => {
+  const secret = process.env.FREE_SCAN_PEPPER || process.env.SCAN_TOKEN_SECRET || process.env.TOKEN_ENCRYPTION_KEY || "free-scan-counter";
+  return `mail:${crypto.createHmac("sha256", secret).update(email.trim().toLowerCase()).digest("hex").slice(0, 32)}`;
+};
+
+/** Deleting an account: its counter is forgotten, except this month's count, which is kept under the email's scramble. */
+export function keepCounterForEmail(accountId: string, email: string): void {
+  const store = load();
+  const key = accountFreeKey(accountId);
+  const record = store[key];
+  if (!record) return;
+  delete store[key];
+  if (record.periodStart === currentPeriodStart() && record.count > 0) {
+    const mailKey = emailCounterKey(email);
+    const already = store[mailKey];
+    const sameMonth = already?.periodStart === record.periodStart ? already.count : 0;
+    store[mailKey] = { periodStart: record.periodStart, count: Math.max(record.count, sameMonth) };
+  }
+  save(store);
+}
+
+/** A NEW account: picks up what its email had already used this month before an earlier account was deleted. */
+export function restoreCounterForEmail(accountId: string, email: string): void {
+  const store = load();
+  const mailKey = emailCounterKey(email);
+  const kept = store[mailKey];
+  if (!kept) return;
+  delete store[mailKey];
+  if (kept.periodStart === currentPeriodStart() && kept.count > 0) {
+    const key = accountFreeKey(accountId);
+    const current = store[key]?.periodStart === kept.periodStart ? store[key].count : 0;
+    store[key] = { periodStart: kept.periodStart, count: Math.max(kept.count, current) };
+  }
+  save(store);
 }
 
 /** Gives a free scan back when the scan it was used for failed. */

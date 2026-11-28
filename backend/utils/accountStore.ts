@@ -2,7 +2,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { deleteAccountCredits } from "./creditStore";
-import { accountFreeKey, deleteFreeScanRecord } from "../middleware/freeScanLimit";
+import { keepCounterForEmail, restoreCounterForEmail } from "../middleware/freeScanLimit";
 import { deleteAccountNightglass } from "./nightglassStore";
 import { DATA_DIR, writeJsonAtomic as writeFileAtomically } from "../config/dataDir";
 
@@ -254,6 +254,8 @@ export function findOrCreateAccount(email: string, currentDeviceId: unknown, now
     lastLoginAt: now.toISOString(),
   };
   saveAccounts([...accounts, account]);
+  // Whatever this email had used this month before an earlier account was deleted still counts.
+  restoreCounterForEmail(account.id, email);
   return { account, isNew: true };
 }
 
@@ -323,7 +325,9 @@ export function deleteAccount(id: string): boolean {
   saveAccounts(accounts.filter((a) => a.id !== id));
   deleteAccountCredits(id);
   deleteAccountNightglass(id);
-  deleteFreeScanRecord(accountFreeKey(id));
+  // The counter goes, except this month's count, kept under a one-way scramble of the email so deleting and signing up
+  // again does not hand out a fresh allowance (see keepCounterForEmail).
+  keepCounterForEmail(id, account.email);
   saveSessions(loadSessions().filter((s) => s.accountId !== id));
   saveCodes(loadCodes().filter((c) => c.email !== account.email));
   return true;

@@ -6,8 +6,8 @@ import http from "http";
 import express from "express";
 import type { AddressInfo } from "net";
 import { dataPath } from "../config/dataDir";
-import { findOrCreateAccount } from "../utils/accountStore";
-import { freeScanRecordFor, takeFreeScan, accountFreeKey } from "../middleware/freeScanLimit";
+import { deleteAccount, findOrCreateAccount } from "../utils/accountStore";
+import { freeScanRecordFor, freeScanStatus, takeFreeScan, accountFreeKey } from "../middleware/freeScanLimit";
 import vehiclePriceRoute from "../routes/vehiclePrice";
 import vehiclePhotoRoute from "../routes/vehiclePhotoAnalysis";
 import scanStepsRoute from "../routes/scanSteps";
@@ -163,5 +163,52 @@ describe("the advert event gate has a ceiling", () => {
     let counted = 0;
     for (let i = 0; i < 60; i++) if (shouldCount("ad-1", "click", null, "1.2.3.4")) counted++;
     assert.equal(counted, 40);
+  });
+});
+
+describe("deleting an account does not reset the month's free scans", () => {
+  const MONTH = 5;
+  const count = (accountId: string) => freeScanStatus(accountFreeKey(accountId), MONTH).used;
+
+  test("the same email signing up again keeps what it had used", () => {
+    const email = "reset-test-1@example.com";
+    const first = findOrCreateAccount(email, undefined).account;
+    for (let i = 0; i < 3; i++) takeFreeScan(accountFreeKey(first.id), MONTH);
+    assert.equal(count(first.id), 3);
+
+    assert.equal(deleteAccount(first.id), true);
+    // the old account's own counter is gone, and nothing readable (no email) is left in the file
+    assert.equal(freeScanRecordFor(accountFreeKey(first.id)), null);
+    assert.ok(!fs.readFileSync(dataPath("freeScans.json"), "utf8").includes(email));
+
+    const second = findOrCreateAccount(email, undefined).account;
+    assert.notEqual(second.id, first.id);
+    assert.equal(count(second.id), 3);
+    // and it carries on from there
+    takeFreeScan(accountFreeKey(second.id), MONTH);
+    assert.equal(count(second.id), 4);
+  });
+
+  test("a different email starts at zero", () => {
+    const other = findOrCreateAccount("reset-test-2@example.com", undefined).account;
+    assert.equal(count(other.id), 0);
+  });
+
+  test("an account that used nothing leaves nothing behind", () => {
+    const email = "reset-test-3@example.com";
+    const a = findOrCreateAccount(email, undefined).account;
+    deleteAccount(a.id);
+    const file = dataPath("freeScans.json");
+    const store = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+    assert.equal(Object.keys(store).filter((k) => k.startsWith("mail:")).length, 0); // the earlier email's was picked up again by its new account, and this one used nothing
+  });
+
+  test("the kept count is used once: after a second delete it is kept again, not doubled", () => {
+    const email = "reset-test-1@example.com";
+    const again = findOrCreateAccount(email, undefined).account;
+    assert.equal(count(again.id), 4);
+    deleteAccount(again.id);
+    const third = findOrCreateAccount(email, undefined).account;
+    assert.equal(count(third.id), 4);
   });
 });
