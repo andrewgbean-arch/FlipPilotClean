@@ -27,6 +27,12 @@ function gamesDir(): string {
   return path.join(backendRoot, "public", "games", "nightglass");
 }
 
+/** NIGHTGLASS_GATE=on makes the server refuse a chapter the account has not unlocked (see the chapter route below). */
+export function nightglassGateOn(): boolean {
+  const v = (process.env.NIGHTGLASS_GATE ?? "").trim().toLowerCase();
+  return v === "on" || v === "1" || v === "true" || v === "yes";
+}
+
 export default function registerGamesRoute(app: Express) {
   const dir = gamesDir();
   const released = (n: number) => n === 1 || fs.existsSync(path.join(dir, `chapter${n}.html`));
@@ -60,8 +66,25 @@ export default function registerGamesRoute(app: Express) {
     if (!/^chapter\d{1,2}\.html$/.test(file)) return res.status(404).send("Not found");
     const full = path.join(dir, file);
     if (!fs.existsSync(full)) return res.status(404).send("Not found");
-    // The server turns caching off for everything else; a chapter at a given version never changes.
-    res.setHeader("Cache-Control", "public, max-age=604800, immutable");
+
+    // A chapter after the first is something the player UNLOCKS (waiting 28 days, or 25 credits), and that was only checked
+    // in the app: anyone who knew the address could download chapters 2 to 12 for nothing. With NIGHTGLASS_GATE=on the
+    // server checks it too: the request must come from a signed-in account that has this chapter unlocked.
+    // Off by default, because the app builds in testers' hands do not send their sign-in with the download; turn it on
+    // once a build that does (src/game/nightglassDownloads.ts) is out.
+    const chapterNumber = Number(file.match(/\d+/)![0]);
+    const gated = nightglassGateOn() && chapterNumber >= 2;
+    if (gated) {
+      if (!req.account) {
+        return res.status(401).json({ ok: false, error: "sign-in-required", message: "Please sign in with your email to download chapters." });
+      }
+      if (!progressFor(req.account.id).unlocked.includes(chapterNumber)) {
+        return res.status(403).json({ ok: false, error: "locked", message: "This chapter isn't unlocked yet." });
+      }
+    }
+    // The server turns caching off for everything else; a chapter at a given version never changes. A gated chapter is
+    // private: it must not be kept by a shared cache and handed to someone who has not unlocked it.
+    res.setHeader("Cache-Control", gated ? "private, max-age=604800, immutable" : "public, max-age=604800, immutable");
     res.removeHeader("Pragma");
     // The server's own security policy only allows scripts from separate files, and a chapter is one
     // self-contained page with its code, voices and pictures inside it. Without this the page never

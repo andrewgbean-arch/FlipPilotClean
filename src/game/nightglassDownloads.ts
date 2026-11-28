@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 import { useFocusEffect } from "expo-router";
 import * as FileSystem from "expo-file-system/legacy";
 
+import { authHeaders } from "@/lib/account";
 import { API_CONFIGURED, BASE_URL } from "@/utils/api";
 import type { Chapter } from "./nightglass";
 
@@ -75,7 +76,8 @@ export async function downloadChapter(ch: Chapter, onProgress: (fraction: number
   // never leaves half a chapter where a whole one should be.
   const part = `${DIR}chapter${ch.id}.part`;
   await FileSystem.deleteAsync(part, { idempotent: true });
-  const task = FileSystem.createDownloadResumable(chapterUrl(ch), part, {}, (d) => {
+  // The player's sign-in goes with the download: the server can check the chapter is theirs (NIGHTGLASS_GATE).
+  const task = FileSystem.createDownloadResumable(chapterUrl(ch), part, { headers: await authHeaders() }, (d) => {
     if (d.totalBytesExpectedToWrite > 0) onProgress(Math.min(1, d.totalBytesWritten / d.totalBytesExpectedToWrite));
   });
   let result: FileSystem.FileSystemDownloadResult | undefined;
@@ -87,6 +89,8 @@ export async function downloadChapter(ch: Chapter, onProgress: (fraction: number
   }
   if (!result || result.status !== 200) {
     await FileSystem.deleteAsync(part, { idempotent: true });
+    if (result?.status === 401) throw new Error("Please sign in with your email to download this chapter.");
+    if (result?.status === 403) throw new Error("This chapter isn't unlocked yet.");
     throw new Error("This chapter isn't available to download just now. Please try again later.");
   }
   await FileSystem.deleteAsync(dest, { idempotent: true });
