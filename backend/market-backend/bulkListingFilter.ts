@@ -148,6 +148,18 @@ export function isCapacityRatedGoods(query: string | null | undefined): boolean 
   return !!query && CAPACITY_RATED_GOODS.test(query);
 }
 
+// Goods whose TITLE normally states a size over the 2 litre / 2 kg bulk line ("Ninja AF300UK 5.2L Air Fryer", "Meaco 20L Dehumidifier",
+// "KitchenAid Artisan 4.8L Stand Mixer", "Dyson V8 Absolute Vacuum 2.6kg"), and which a photo or a model number never states. Found 28 Nov 2026:
+// every such listing was dropped as a "bulk" container unless it left its size out. Kept apart from CAPACITY_RATED_GOODS on purpose: that list also
+// switches on the appliance PARTS words (drawer, handle, container, pump...), and a dual DRAWER air fryer or a vacuum with a HANDLE is the whole item.
+const SIZE_STATED_GOODS =
+  /\b(air fryer|airfryer|pressure cooker|slow cooker|multi.?cooker|rice cooker|dehumidifier|humidifier|air purifier|stand mixer|food mixer|vacuum|hoover|steam cleaner|pressure washer|treadmill|cool ?box|paddling pool)\b/i;
+
+/** True for the scanned item when a size over the bulk line is normal for it (see SIZE_STATED_GOODS), as well as for isCapacityRatedGoods. */
+export function statesItsOwnSize(query: string | null | undefined): boolean {
+  return isCapacityRatedGoods(query) || (!!query && SIZE_STATED_GOODS.test(query));
+}
+
 // Chairs and similar seating: found live searching "Herman Miller Aeron Chair" — every "new
 // condition" eBay listing was a spare part (a headrest, a gas cylinder, a lumbar pad, arm pads,
 // seat foam, touch-up paint), none caught by NOT_THE_ITEM, dragging the whole chair's own new
@@ -227,7 +239,9 @@ function multiplierOf(title: string): number | null {
  * "6x ... 80s" → 480, "Total 480 Lozenges" → 480), or null when it doesn't say.
  */
 function unitsOf(rawText: string): number | null {
-  const text = dropSizeMarks(dropCaratMarks(rawText));
+  // "Total 1,200 Lozenges" and "Vitamin C 1,000 Tablets": a comma between thousands is part of the number (the patterns
+  // below stop at it, so the first read as a total of 1 and the second as no count at all).
+  const text = dropSizeMarks(dropCaratMarks(rawText)).replace(/(\d),(?=\d{3}\b)/g, "$1");
   const total = text.match(TOTAL);
   if (total) return parseInt(total[1], 10);
 
@@ -538,6 +552,12 @@ export function matchesQuery(title: string | null | undefined, query: string): b
   const wanted = identifyingWords(query);
   if (wanted.length === 0) return true; // a generic search: nothing to match on
   if (!title) return false;
+
+  // NOT done, on purpose (28 Nov 2026 audit): "Pro", "Plus", "Max", "Ultra", "Mini" and "Lite" are on the generic list, so
+  // "PlayStation 5 Pro" matches a plain "PlayStation 5 Slim". A rule that rejects a variant word on one side only was tried and
+  // broke fetchMarketData.shelfPrice.check.ts: for "Duotts C29" it dropped the C29 Lite listings, the pool fell under 3 and the
+  // fallback pool (which has no variant check at all) took everything, so the price got WORSE (213 against 383). It needs a
+  // measured test on real scans, not a guess.
 
   const have = words(title);
   const found = wanted.filter((w) => have.some((h) => sameWord(h, w))).length;

@@ -1,0 +1,51 @@
+// Run with: npx tsx market-backend/checks/pricingAudit2026-11-28.check.ts (from the backend folder).
+// Pins the pricing fixes from the 28 Nov 2026 audit. Nothing real is called.
+import "./tempDataDir";
+import { isBulkListing, listingUnits, priceForPack, statesItsOwnSize } from "../bulkListingFilter";
+import { parseListedPrice, parseAiPriceReply } from "../fetchMarketData";
+import { NOT_COMPARABLE } from "../../vehicle-pricing/estimateVehiclePrice";
+
+let fail = 0;
+const eq = (label: string, got: unknown, want: unknown) => {
+  if (got !== want) { fail++; console.log("FAIL", label, "got", got, "want", want); }
+};
+
+// A size over 2 L / 2 kg is normal for these, so their own listings are not "bulk" containers
+for (const [query, title] of [
+  ["Ninja AF300UK Air Fryer", "Ninja AF300UK 5.2L Air Fryer"],
+  ["Instant Pot Duo Pressure Cooker", "Instant Pot Duo 5.7L Pressure Cooker"],
+  ["Meaco Dehumidifier", "Meaco 20L Dehumidifier"],
+  ["KitchenAid Artisan Stand Mixer", "KitchenAid Artisan 4.8L Stand Mixer"],
+  ["Dyson V8 Absolute Vacuum", "Dyson V8 Absolute Vacuum 2.6kg"],
+] as const) {
+  eq(`${query}: recognised as stating its own size`, statesItsOwnSize(query), true);
+  eq(`${title}: kept for that search`, isBulkListing(title, null, null, statesItsOwnSize(query)), false);
+}
+eq("still dropped for a grocery", isBulkListing("Fairy Washing Up Liquid 5L", null, null, statesItsOwnSize("Fairy Washing Up Liquid")), true);
+eq("a wholesale job lot of air fryers is still bulk", isBulkListing("Job Lot of 5 Air Fryers Wholesale", null, null, statesItsOwnSize("Ninja Air Fryer")), true);
+
+// Thousands commas in a count
+eq("Total 1,200 Lozenges", listingUnits("Nicorette Lozenges Total 1,200 Lozenges"), 1200);
+eq("1,000 Tablets", listingUnits("Vitamin C 1,000 Tablets"), 1000);
+eq("1,200 listing against a scan of 20 is bulk, not priced as one", priceForPack("Nicorette Lozenges Total 1,200 Lozenges", 60, 20), null);
+eq("plain 80 lozenges unchanged", listingUnits("Nicorette 80 Lozenges"), 80);
+
+// A price text with two amounts is no price
+eq("range", Number.isNaN(parseListedPrice("£12 – £20")), true);
+eq("was price", Number.isNaN(parseListedPrice("£12.50 was £20")), true);
+eq("thousands comma still one price", parseListedPrice("£1,299.99"), 1299.99);
+eq("plain price", parseListedPrice("£24.99"), 24.99);
+
+// AI prices that are not real amounts
+const ai = (s: string) => parseAiPriceReply(s) as any;
+const negative = ai('{"newPrice":-20,"usedMin":-5,"usedMax":10}');
+eq("negative new price is no price", negative?.newPrice ?? null, null);
+eq("negative used minimum is no price", negative?.usedMin ?? null, null);
+eq("a real price still reads", ai('{"newPrice":1,"usedMin":0.5,"usedMax":2}')?.newPrice, 1);
+
+// Vehicles: modern written-off categories (Cat S, Cat N) are not comparables either
+for (const t of ["VW Golf 2.0 TDI Cat S Repaired", "Ford Fiesta CAT N 2016", "Audi A3 Category S", "Golf Cat D"]) eq(t + " excluded", NOT_COMPARABLE.test(t), true);
+for (const t of ["VW Golf 2.0 TDI GTD 2016", "Ford Fiesta Titanium 1.0", "Cat 5 cable car lead"]) eq(t + " kept", NOT_COMPARABLE.test(t), false);
+
+console.log(fail ? fail + " FAILED" : "ALL PASS");
+process.exit(fail ? 1 : 0);

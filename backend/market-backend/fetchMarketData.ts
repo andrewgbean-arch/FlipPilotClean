@@ -2,7 +2,7 @@ import axios from "axios";
 import type { EbayMarketResult } from "./ebayMarket";
 import fetchEbayBrowseMarket from "./ebayBrowseApi";
 import { noteSerpApiFailure, noteSerpApiSuccess } from "../utils/serpApiBalance";
-import { extractPackCount, extractVolume, filterOutliers, isCapacityRatedGoods, isNotTheItem, isSeatingGoods, matchesQuery, namesAModel, priceForPack, sharesNumericIdentity } from "./bulkListingFilter";
+import { extractPackCount, extractVolume, filterOutliers, isCapacityRatedGoods, isNotTheItem, isSeatingGoods, matchesQuery, namesAModel, priceForPack, sharesNumericIdentity, statesItsOwnSize } from "./bulkListingFilter";
 import { decidePrices, type AgeBand, type Grade } from "./priceModel";
 import { SourceCache } from "../utils/sourceCache";
 import { openAiUsage, recordCost } from "../utils/costLog";
@@ -111,14 +111,21 @@ export function googleStillMissing(googleSkipped: boolean, google: { avg: number
  * a real, expensive item's price silently landing about 1000x too low.
  */
 export function parseListedPrice(raw: unknown): number {
-  return parseFloat(String(raw).replace(/[^0-9.,]/g, "").replace(/,/g, ""));
+  const text = String(raw);
+  // "£12 – £20" is a range and "£12.50 was £20" two prices: stripping everything but digits glued them into 1220 and
+  // 12.502. A text with more than one amount in it has no single shelf price, so it is read as no price at all.
+  const amounts = text.replace(/(\d),(?=\d{3}\b)/g, "$1").match(/\d+(?:\.\d+)?/g) ?? [];
+  if (amounts.length > 1) return NaN;
+  return parseFloat(text.replace(/[^0-9.,]/g, "").replace(/,/g, ""));
 }
 
 /* --------------------------------------------------
    ⭐ Helper: merge prices safely
 -------------------------------------------------- */
 function safeNumber(n: unknown): number | null {
-  if (typeof n === "number" && !isNaN(n)) return n;
+  // A price is a real amount, zero allowed (an old model the AI says is no longer sold new is a genuine 0). NaN, Infinity (1e999) and negatives are no price: they were
+  // let through and then shown in the range on the result screen.
+  if (typeof n === "number" && Number.isFinite(n) && n >= 0) return n;
   return null;
 }
 
@@ -164,6 +171,8 @@ async function fetchGoogleShopping(query: string, wantedCount?: number | null) {
     // own capacity in a photo, so the oversized-volume rule is skipped for it outright.
     const ownVolume = extractVolume(query);
     const capacityRatedGoods = isCapacityRatedGoods(query);
+    // For the bulk-size rule only (see statesItsOwnSize): a 5.2L air fryer is not a catering container.
+    const sizeStatedGoods = statesItsOwnSize(query);
     const seatingGoods = isSeatingGoods(query);
 
     for (const item of sameProduct.length >= 3 ? sameProduct : fallbackPool) {
@@ -175,7 +184,7 @@ async function fetchGoogleShopping(query: string, wantedCount?: number | null) {
 
       const listed = parseListedPrice(c);
       // Scaled to the scanned pack size where the listing says its own; dropped if bulk.
-      const p = priceForPack(item.title, listed, wantedCount, ownVolume, capacityRatedGoods);
+      const p = priceForPack(item.title, listed, wantedCount, ownVolume, sizeStatedGoods);
       if (p !== null) rawPrices.push(p);
     }
 
