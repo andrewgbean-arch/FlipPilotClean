@@ -1,6 +1,6 @@
 import axios from "axios";
 import { EbayMarketResult } from "./ebayMarket";
-import { extractVolume, filterOutliers, isCapacityRatedGoods, isNotTheItem, isSeatingGoods, matchesQuery, priceForPack, sharesNumericIdentity, statesItsOwnSize } from "./bulkListingFilter";
+import { dropBookCategory, extractVolume, filterOutliers, isCapacityRatedGoods, isInBookCategory, isNotTheItem, isSeatingGoods, matchesQuery, priceForPack, sharesNumericIdentity, statesItsOwnSize } from "./bulkListingFilter";
 import { recordCost } from "../utils/costLog";
 
 /* --------------------------------------------------
@@ -159,7 +159,11 @@ export default async function fetchEbayBrowseMarket(
     const sameProduct = summaries.filter((i: any) => matchesQuery(i?.title, query));
     const pool = sameProduct.length >= 3 ? sameProduct : summaries.filter((i: any) => sharesNumericIdentity(i?.title, query));
 
+    // A book about the item (in any language: eBay's own category says so) is not the item; see dropBookCategory.
+    const skipBooks = dropBookCategory(query, summaries);
+
     for (const item of pool) {
+      if (skipBooks && isInBookCategory(item)) continue;
       // Accessories, spares and faulty units are not the item.
       if (isNotTheItem(item?.title, query, capacityRatedGoods, seatingGoods)) continue;
       if (/parts|not working|faulty/i.test(String(item?.condition ?? ""))) continue;

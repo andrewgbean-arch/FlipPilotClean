@@ -297,6 +297,22 @@ export function isCookbookListing(title: string, query: string): boolean {
   return COOKBOOK_WORD.test(title) && !COOKBOOK_COMES_WITH.test(title);
 }
 
+// The same problem in other languages: "Philips Airfryer XXL" had Dutch ("Kookboek"), German ("Rezeptbuch", "Kochbuch") and French ("Le livre de cuisine ... recettes") cookbooks
+// among its 13 listings behind a median of £12 (28 Nov 2026), and no English word to catch them by. eBay names the CATEGORY of every listing, and "Books, Comics & Magazines" is
+// category 267 whatever the language the title or the name is in. So a listing in it is dropped, unless the search is for a book itself: either it says so, or most of what came
+// back IS books (a search for "Harry Potter and the Philosopher's Stone" must keep its own listings).
+const BOOK_CATEGORY_ID = "267";
+const SEARCH_IS_FOR_A_BOOK = /book|comic|magazine|novel|annual|manual|guide|dvd|cd\b|vinyl|poster|print/i;
+export const isInBookCategory = (item: any): boolean =>
+  Array.isArray(item?.categories) && item.categories.some((c: any) => String(c?.categoryId) === BOOK_CATEGORY_ID);
+
+/** True when books in the results should be dropped: the search is not for a book and books are a minority of what came back. */
+export function dropBookCategory(query: string, summaries: any[]): boolean {
+  if (SEARCH_IS_FOR_A_BOOK.test(query) || summaries.length === 0) return false;
+  const books = summaries.filter(isInBookCategory).length;
+  return books > 0 && books / summaries.length < 0.5;
+}
+
 // Listings for something that goes WITH the item, or for a broken one, are not
 // the item: a "JBL Charge 4 case" or "JBL Charge 4 for parts" says nothing about
 // what a working speaker is worth, but it matches the search and drags the price down.

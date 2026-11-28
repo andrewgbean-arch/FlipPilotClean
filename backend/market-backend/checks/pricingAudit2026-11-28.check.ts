@@ -1,7 +1,7 @@
 // Run with: npx tsx market-backend/checks/pricingAudit2026-11-28.check.ts (from the backend folder).
 // Pins the pricing fixes from the 28 Nov 2026 audit. Nothing real is called.
 import "./tempDataDir";
-import { isBulkListing, isNotTheItem, listingUnits, priceForPack, statesItsOwnSize } from "../bulkListingFilter";
+import { dropBookCategory, isBulkListing, isInBookCategory, isNotTheItem, listingUnits, priceForPack, statesItsOwnSize } from "../bulkListingFilter";
 import { parseListedPrice, parseAiPriceReply } from "../fetchMarketData";
 import { NOT_COMPARABLE } from "../../vehicle-pricing/estimateVehiclePrice";
 
@@ -55,6 +55,18 @@ eq("a scan for a cookbook keeps cookbooks", isNotTheItem("Jamie Oliver 5 Ingredi
 // Parts named by what they are
 eq("thermistor only is a part", isNotTheItem("Instant Pot Duo Nova 7-in-1 Multicooker 5.7L Thermistor Only", IP), true);
 eq("thermal fuse only is a part", isNotTheItem("Instant Pot Duo Nova Multicooker / Power Socket And Thermal Fuse Only", IP), true);
+
+// eBay's own category 267 (Books, Comics & Magazines) catches books in any language
+const book = { title: "Das XXL Philips Airfryer Rezeptbuch", categories: [{ categoryId: "261186", categoryName: "Bücher" }, { categoryId: "267", categoryName: "Bücher & Zeitschriften" }] };
+const fryer = { title: "Philips Airfryer XXL HD9650", categories: [{ categoryId: "185033", categoryName: "Fryers" }] };
+eq("a book is in the book category", isInBookCategory(book), true);
+eq("a fryer is not", isInBookCategory(fryer), false);
+eq("a listing with no categories is not", isInBookCategory({ title: "x" }), false);
+eq("books are dropped when they are a minority of a non-book search", dropBookCategory("Philips Airfryer XXL", [book, fryer, fryer, fryer]), true);
+eq("...but not when most of what came back is books (a search for a book)", dropBookCategory("Harry Potter and the Philosopher's Stone", [book, book, book, fryer]), false);
+eq("...nor when the search says it is for a book", dropBookCategory("Philips Airfryer Cookbook", [book, fryer, fryer, fryer]), false);
+eq("nothing to drop when there are no books", dropBookCategory("Philips Airfryer XXL", [fryer, fryer]), false);
+eq("no results is not an error", dropBookCategory("x", []), false);
 
 console.log(fail ? fail + " FAILED" : "ALL PASS");
 process.exit(fail ? 1 : 0);
