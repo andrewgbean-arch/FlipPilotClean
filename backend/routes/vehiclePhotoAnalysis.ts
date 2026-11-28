@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import { openAiUsage, recordCost } from "../utils/costLog";
 import axios from "axios";
 import { paidLookupBudget } from "../middleware/dailyBudget";
@@ -76,7 +76,9 @@ Rules:
     headers: {
       Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
       "Content-Type": "application/json"
-    }
+    },
+    // A slow reply must not hold the request (and the photo in memory) open for ever.
+    timeout: 45_000
   });
 
   recordCost("openai", "vehicle-photo", openAiUsage(res.data));
@@ -92,13 +94,19 @@ Rules:
 /* --------------------------------------------------
    MAIN ROUTE
 -------------------------------------------------- */
-router.post("/vehicle-photo-analysis", rateLimit(5), paidLookupBudget, async (req, res) => {
+// Checked BEFORE the day's shared budget, which counts every request that reaches it: a missing or
+// non-text image must not use up a slot meant for a real photo.
+function imageFirst(req: Request, res: Response, next: NextFunction) {
+  const imageBase64 = req.body?.imageBase64;
+  if (typeof imageBase64 !== "string" || imageBase64.length < 50) {
+    return res.json({ ok: false, error: "Invalid or missing image" });
+  }
+  next();
+}
+
+router.post("/vehicle-photo-analysis", rateLimit(5), imageFirst, paidLookupBudget, async (req, res) => {
   try {
     const { imageBase64 } = req.body;
-
-    if (!imageBase64 || imageBase64.length < 50) {
-      return res.json({ ok: false, error: "Invalid or missing image" });
-    }
 
     const result = await inspectVehiclePhoto(imageBase64);
 

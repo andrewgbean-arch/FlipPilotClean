@@ -39,7 +39,10 @@ export default function EditLookupScreen() {
 
   // Fuzzy + partial matching
   const suggestions = vehicles.filter((v) => {
-    const mot = v.mot || {};
+    // Only cars entered through the Motors screens can be edited here. Saving a scanned flip would give it an MOT
+    // record, and a record with one counts as BOUGHT, so its estimated profit would join the totals unasked.
+    if (!v.mot) return false;
+    const mot = v.mot;
 
     const reg = mot.reg?.toLowerCase().replace(/\s+/g, "") || "";
     const make = mot.make?.toLowerCase() || "";

@@ -203,7 +203,9 @@ export function accountById(id: string): Account | null {
 }
 
 const usableDeviceId = (id: unknown): id is string =>
-  typeof id === "string" && id.length >= 8 && id.length <= 200 && !id.startsWith("system:");
+  // `system:` ids are the server's own, and `dealer:` ones belong to Dealer OS dealerships: an account must never
+  // adopt one as its own id, or deleting that account would erase the dealership's Marketplace data.
+  typeof id === "string" && id.length >= 8 && id.length <= 200 && !id.startsWith("system:") && !id.startsWith("dealer:");
 
 /**
  * The account for a verified email, made if it is new. A NEW account keeps the phone's current id

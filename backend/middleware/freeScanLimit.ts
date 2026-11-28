@@ -64,11 +64,11 @@ type DeviceRecord = { periodStart?: string; weekStart?: string; count: number };
 type Store = Record<string, DeviceRecord>;
 
 function load(): Store {
-  try {
-    return JSON.parse(fs.readFileSync(FILE, "utf8"));
-  } catch {
-    return {};
-  }
+  // No file yet is simply an empty store. A file that is THERE but cannot be read is not: treating it as empty
+  // would give every account a fresh allowance and the next save would overwrite what was left. So it throws,
+  // like the credit and pro-allowance stores, and the scan meter answers "try again" (503) instead of guessing.
+  if (!fs.existsSync(FILE)) return {};
+  return JSON.parse(fs.readFileSync(FILE, "utf8"));
 }
 
 function save(store: Store) {

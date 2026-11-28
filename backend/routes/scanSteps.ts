@@ -187,7 +187,9 @@ router.post("/identify-image", rateLimit(6), scanMeter, paidLookupBudget, async 
 // better than a photo guess, and it works for a phone whose camera is off. It is the same first step as a barcode or a
 // photo: it counts as one scan and hands back the scan token the price step needs, with the cleaned title to price.
 // Nothing is looked up here, so it answers at once.
-router.post("/identify-text", rateLimit(30), scanMeter, paidLookupBudget, async (req, res) => {
+// No paidLookupBudget here: nothing is looked up, so it costs nothing, and the budget counts every request that
+// reaches it (junk text here used to use up the whole day's allowance for everyone).
+router.post("/identify-text", rateLimit(30), scanMeter, async (req, res) => {
   try {
     const typed = cleanTypedTitle(req.body?.text);
     // An error reply, so the scan the meter has just taken is handed straight back (see scanMeter.ts).
