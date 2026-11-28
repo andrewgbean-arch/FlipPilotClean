@@ -559,8 +559,14 @@ export default function registerAdvertiserPortalRoutes(app: Express) {
       return res.json({ ok: true, mode: "invoice", advert: forOwner(ad, req) });
     }
     const session = await billing.startCheckout(ad, req.account!.email, String(req.body?.returnUrl ?? ""));
-    ad.booking.stripe = { ...(ad.booking.stripe ?? {}), checkoutSessionId: session.id };
-    saveAdverts(all);
+    // The Stripe call took a moment, and the adverts file can change in that time (views and taps, another business's
+    // advert, an approval, a payment message). So the file is read AGAIN and only this advert's session id is written;
+    // saving the copy read before the call would put back everything that changed meanwhile.
+    const fresh = loadAdverts();
+    const current = fresh.find((a) => a.id === ad.id);
+    if (!current || !current.booking) return res.status(404).json({ ok: false, error: "No such advert" });
+    current.booking.stripe = { ...(current.booking.stripe ?? {}), checkoutSessionId: session.id };
+    saveAdverts(fresh);
     res.json({ ok: true, mode: "card", url: session.url });
   }));
 
@@ -585,11 +591,15 @@ export default function registerAdvertiserPortalRoutes(app: Express) {
     if (!ad || !ad.booking) return res.status(404).json({ ok: false, error: "No such advert" });
     if (ad.booking.status !== "active") return res.status(409).json({ ok: false, error: "Only a running monthly advert can be cancelled." });
     if (ad.booking.stripe?.subscriptionId) await billing.cancelAtPeriodEnd(ad.booking.stripe.subscriptionId);
-    ad.booking.status = "cancelling";
+    // Read again after the Stripe call, and change only this advert (see the pay route above for why).
+    const fresh = loadAdverts();
+    const current = fresh.find((a) => a.id === ad.id);
+    if (!current || !current.booking) return res.status(404).json({ ok: false, error: "No such advert" });
+    current.booking.status = "cancelling";
     // It shows to the end of what was paid for, then stops.
-    if (ad.booking.paidThrough) ad.endsAt = ad.booking.paidThrough;
-    saveAdverts(all);
-    res.json({ ok: true, advert: forOwner(ad, req) });
+    if (current.booking.paidThrough) current.endsAt = current.booking.paidThrough;
+    saveAdverts(fresh);
+    res.json({ ok: true, advert: forOwner(current, req) });
   }));
 
   // The launch offer's promise: a quiet first month earns a month free. The business asks here;

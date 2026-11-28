@@ -131,9 +131,13 @@ export default function MotLookupScreen() {
       );
 
       if (existing) {
+        const autoTitle = (m?: { make?: string | null; model?: string | null } | null) => `${m?.make ?? ""} ${m?.model ?? ""}`.trim();
+        // A name the person typed themselves is kept: only a title still made from the old make and model is refreshed.
+        const keepTitle = existing.title && existing.title !== autoTitle(existing.mot) && existing.title !== plate;
         updateVehicle(existing.id, {
-          title: `${make ?? ""} ${model ?? ""}`.trim() || plate,
-          mot: motData,
+          title: keepTitle ? existing.title : autoTitle({ make, model }) || plate,
+          // What the person added by hand (the number of keepers, for one) is kept; the lookup refreshes the rest.
+          mot: { ...existing.mot, ...motData },
         });
         router.push(`/mot/${existing.id}`);
       } else {

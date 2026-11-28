@@ -37,7 +37,10 @@ export default function registerCreditsRoutes(app: Express) {
     // Not signed in: the network address's allowance can be the smaller of the two, and the count shown must be true.
     const free = base && !req.account ? { ...base, left: Math.min(base.left, addressScansLeft(networkOf(req.ip))) } : base;
     // The Pro plan, asked of RevenueCat itself (cached for a few minutes, and never throws).
-    const plan = deviceId ? await planStatus(deviceId) : null;
+    // Only for a signed-in account, and only for its OWN id. This route is open and the id is whatever the caller
+    // names, so asking RevenueCat about any id sent here would let a script make a call (and a cache entry) per
+    // made-up id, and use up RevenueCat's rate limit for the real Pro checks.
+    const plan = req.account ? await planStatus(req.account.canonicalDeviceId) : null;
     res.json({
       ok: true,
       // When this is false the limits are not being applied (development), so the app shouldn't nag.

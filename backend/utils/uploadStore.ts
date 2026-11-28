@@ -84,12 +84,41 @@ export function saveUpload(deviceId: string, buffer: Buffer, ext: "jpg" | "png" 
   return `/uploads/${name}`;
 }
 
+/** All photos together may take this much of the disk (default 600 MB of the 1 GB; UPLOADS_MAX_TOTAL_MB changes it). */
+function maxTotalUploadBytes(): number {
+  const mb = Number(process.env.UPLOADS_MAX_TOTAL_MB);
+  return (Number.isFinite(mb) && mb > 0 ? mb : 600) * 1024 * 1024;
+}
+
+/** What the photos on disk add up to. */
+export function uploadsTotalBytes(): number {
+  let total = 0;
+  try {
+    for (const name of fs.readdirSync(UPLOADS_DIR)) {
+      try {
+        total += fs.statSync(path.join(UPLOADS_DIR, name)).size;
+      } catch {
+        /* removed while counting */
+      }
+    }
+  } catch {
+    /* no folder yet: nothing stored */
+  }
+  return total;
+}
+
 /** saveUpload for the routes: a photo that can't be read comes back as a message to show, not an exception. */
 export function trySaveUpload(
   deviceId: string,
   buffer: Buffer,
   ext: "jpg" | "png" | "webp"
 ): { path: string } | { error: string } {
+  // The disk is small and shared with every other store (sign-in codes, accounts, credits): once it is full NOTHING
+  // can be saved, so photos stop well before that.
+  if (uploadsTotalBytes() + buffer.length > maxTotalUploadBytes()) {
+    console.log("photo refused: the uploads folder is full");
+    return { error: "Photo uploads are full for now. Please try again later." };
+  }
   try {
     return { path: saveUpload(deviceId, buffer, ext) };
   } catch (err) {

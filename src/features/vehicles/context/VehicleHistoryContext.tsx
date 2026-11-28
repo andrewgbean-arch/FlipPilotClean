@@ -535,6 +535,12 @@ export const VehicleHistoryProvider = ({ children }: { children: ReactNode }) =>
     // old list back afterwards.
     await hydration.current;
 
+    // The photos kept in the app's own folder go too, like deleting each one (they would otherwise stay on the phone for
+    // good, out of reach of the app). Others, such as a listing's, are untouched.
+    void deleteKeptPhotos(
+      vehicles.flatMap((v) => [(v as any).image, ...(Array.isArray((v as any).images) ? (v as any).images : [])])
+    );
+
     try {
       // The backup goes too: the person asked for this data to be deleted.
       await AsyncStorage.multiRemove([STORAGE_KEY, BACKUP_KEY]);

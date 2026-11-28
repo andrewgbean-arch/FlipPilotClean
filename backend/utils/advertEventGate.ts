@@ -14,6 +14,7 @@ import crypto from "crypto";
  */
 
 const PER_ADDRESS = 40;
+const MAX_ENTRIES = 200_000;
 
 let today = "";
 let salt = crypto.randomBytes(16);
@@ -38,6 +39,9 @@ export function shouldCount(advertId: string, type: "view" | "click" | "save", v
   const addrKey = mix("a", advertId, address);
   const used = perAddress.get(addrKey) ?? 0;
   if (used >= PER_ADDRESS) return false;
+  // Made-up advert ids and viewer strings each add an entry, so the day's tables have a ceiling; past it nothing more
+  // is counted until the next day (a real day's traffic is far below it).
+  if (perAddress.size >= MAX_ENTRIES || seenViews.size >= MAX_ENTRIES) return false;
   if (type === "view") {
     const who = mix("v", advertId, viewer && viewer.length <= 128 ? viewer : `ip:${address}`);
     if (seenViews.has(who)) return false;

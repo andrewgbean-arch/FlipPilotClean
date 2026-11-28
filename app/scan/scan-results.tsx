@@ -366,6 +366,9 @@ export default function ScanResultsScreen() {
         {
           title: nextTitle,
           barcode: data?.barcode ?? null,
+          // The first lookup sent the pack size ("pack of 6"); a re-check must too, or the pack is priced as one item.
+          // (The photo is NOT sent again: that would pay for a second description on every tap of a chip.)
+          packCount: Number(data?.ai?.packCount) > 1 ? Number(data.ai.packCount) : null,
           condition: nextConditionLabel ?? null,
           grade: nextGrade,
           age: nextAge,
@@ -487,7 +490,9 @@ export default function ScanResultsScreen() {
     if (key === "DEL") return setCalcValue((p) => p.slice(0, -1));
     if (key === "CLR") return setCalcValue("");
     if (key === "." && calcValue.includes(".")) return;
-    setCalcValue((p) => (p === "0" && key !== "." ? key : p + key));
+    // Nine characters is plenty for a price (the paid-price box stops at £1,000,000); without a limit a long run of
+    // digits turns into a number like 1e+21 that is shown and saved as the price.
+    setCalcValue((p) => (p.length >= 9 ? p : p === "0" && key !== "." ? key : p + key));
   };
 
   const closeCalculator = () => {

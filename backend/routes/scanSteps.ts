@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Router } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import fetchMarketData from "../market-backend/fetchMarketData";
 import { buildFlipMeta } from "../market-backend/buildFlipMeta";
 import { extractPackCount } from "../market-backend/bulkListingFilter";
@@ -117,10 +117,19 @@ export async function identifyBarcode(code: string): Promise<BarcodeIdentity | n
   return identity;
 }
 
-router.get("/identify-barcode", rateLimit(30), scanMeter, paidLookupBudget, async (req, res) => {
+// A barcode is 6 to 14 digits (the longest, a GTIN-14). Anything else is turned away BEFORE the meter and the day's
+// shared budget, so a made-up code of thousands of digits costs nothing and is never sent on to eBay.
+function barcodeFirst(req: Request, res: Response, next: NextFunction) {
+  const code = String(req.query.q ?? "").replace(/\D/g, "");
+  if (code.length < 6 || code.length > 14) {
+    return res.json({ error: "bad-barcode", message: "That doesn't look like a barcode. Try scanning it again." });
+  }
+  next();
+}
+
+router.get("/identify-barcode", rateLimit(30), barcodeFirst, scanMeter, paidLookupBudget, async (req, res) => {
   try {
     const code = String(req.query.q ?? "").replace(/\D/g, "");
-    if (code.length < 6) return res.json({ error: "bad-barcode", message: "That doesn't look like a barcode. Try scanning it again." });
 
     const identity = await identifyBarcode(code);
     if (!identity) {
@@ -269,10 +278,23 @@ export const wantsUnknownMakeWithheld = (retitled: unknown): boolean => retitled
 //   - if the budget is what refuses a request, the customer's own token use (one of their 8,
 //     30-minute-limited rechecks) is not spent on a request that never ran (found live earlier: 503s
 //     near the cap burned 2-3 of someone's rechecks on nothing).
-router.post("/price", rateLimit(30), requireScanToken, paidLookupBudget, spendScanToken, async (req, res) => {
+// The most a name can be: the title goes straight into the AI prompt, the eBay and Google searches and the cache keys,
+// so an enormous one is a cost and a memory problem. (Typed names are already cut to 100 by cleanTypedTitle.)
+const MAX_TITLE_LENGTH = 300;
+// Checked after the token is LOOKED AT but before the day's budget and before the token use is COUNTED: a request that
+// is missing its name must not use up a slot, nor one of the customer's own 8 uses.
+function titleFirst(req: Request, res: Response, next: NextFunction) {
+  const title = req.body?.title;
+  if (!title || typeof title !== "string") return res.json({ error: "Missing title" });
+  if (title.length > MAX_TITLE_LENGTH) return res.json({ error: "Missing title" });
+  next();
+}
+
+router.post("/price", rateLimit(30), requireScanToken, titleFirst, paidLookupBudget, spendScanToken, async (req, res) => {
   try {
-    const { title, packCount, condition, barcode, imageBase64, grade, age, retitled } = req.body ?? {};
-    if (!title || typeof title !== "string") return res.json({ error: "Missing title" });
+    const { title, packCount, condition, barcode, grade, age, retitled } = req.body ?? {};
+    // A photo is text (base64) or nothing: anything else is treated as no photo.
+    const imageBase64 = typeof req.body?.imageBase64 === "string" ? req.body.imageBase64 : undefined;
 
     const startedAt = Date.now();
     const { isNew, grade: chosenGrade, age: chosenAge } = priceAs({ barcode, condition, grade, age });
@@ -289,7 +311,7 @@ router.post("/price", rateLimit(30), requireScanToken, paidLookupBudget, spendSc
     const [details, market] = await Promise.all([
       describing,
       fetchMarketData(title, {
-        packCount: Number.isFinite(count) && count >= 1 ? Math.round(count) : null,
+        packCount: Number.isFinite(count) && count >= 1 && count <= 1000 ? Math.round(count) : null,
         condition: isNew ? "new" : "used",
         grade: chosenGrade,
         age: chosenAge ?? "within-6-months",

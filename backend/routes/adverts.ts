@@ -43,6 +43,7 @@ import { advertEmails } from "../utils/advertEmails";
 import { approveForPayment, extendPaidTime, freeMonthState, markPaid, rejectBooking } from "../utils/advertBooking";
 import { billing } from "../utils/advertBilling";
 import { shouldCount } from "../utils/advertEventGate";
+import { networkOf } from "../utils/clientAddress";
 
 /**
  * Adverts.
@@ -317,7 +318,9 @@ export default function registerAdvertsRoute(app: Express) {
     }
     const id = String(req.params.id);
     const viewer = typeof req.body?.viewer === "string" ? req.body.viewer : null;
-    if (!shouldCount(id, type, viewer, req.ip || "unknown")) return res.json({ ok: true, counted: false });
+    // The caller's NETWORK, not its exact address: on IPv6 one connection owns a whole /64, and counting each address
+    // would let a script dodge the per-address limit that keeps an advert's figures honest.
+    if (!shouldCount(id, type, viewer, networkOf(req.ip) || "unknown")) return res.json({ ok: true, counted: false });
     res.json({ ok: true, counted: recordEvent(id, type) });
   });
 

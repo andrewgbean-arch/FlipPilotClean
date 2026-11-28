@@ -58,8 +58,21 @@ export default function AiCameraScreen() {
   const scanWave = useRef(new Animated.Value(0)).current;
   const lockPulse = useRef(new Animated.Value(0)).current;
 
+  // The wave is stopped when the wait ends, when the screen closes, and before another one starts: left running it
+  // kept the JS thread busy for good and a second scan stacked a second loop on the same value.
+  const scanWaveLoop = useRef<Animated.CompositeAnimation | null>(null);
+  const stopScanWave = () => {
+    scanWaveLoop.current?.stop();
+    scanWaveLoop.current = null;
+  };
+  useEffect(() => {
+    if (!loading) stopScanWave();
+  }, [loading]);
+  useEffect(() => stopScanWave, []);
+
   const startScanWave = () => {
-    Animated.loop(
+    stopScanWave();
+    scanWaveLoop.current = Animated.loop(
       Animated.sequence([
         Animated.timing(scanWave, {
           toValue: 1,
@@ -74,7 +87,8 @@ export default function AiCameraScreen() {
           useNativeDriver: false,
         }),
       ])
-    ).start();
+    );
+    scanWaveLoop.current.start();
   };
 
   const startLockPulse = () => {

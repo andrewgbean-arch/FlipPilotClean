@@ -18,6 +18,8 @@ import { isDealerOwner } from "../utils/dealerOwner";
  */
 
 const MAX_MESSAGE_LENGTH = 1000;
+const MAX_MESSAGES_PER_THREAD = 300;
+const MAX_MESSAGES_PER_LISTING = 3000;
 
 export function callerDeviceId(req: Request): string | null {
   const header = req.headers["x-device-id"];
@@ -120,6 +122,13 @@ export default function registerMessagesRoute(app: Express) {
         });
       }
       threadId = requested;
+    }
+
+    // Every message is stored inside the listing's record, and the whole listings file is rewritten on each one, so a
+    // conversation (and a listing) can only grow so far.
+    const inThread = listing.messages.filter((m: StoredMessage) => m.threadId === threadId).length;
+    if (inThread >= MAX_MESSAGES_PER_THREAD || listing.messages.length >= MAX_MESSAGES_PER_LISTING) {
+      return res.status(429).json({ ok: false, error: "This conversation has reached its limit." });
     }
 
     const stored: StoredMessage = {
