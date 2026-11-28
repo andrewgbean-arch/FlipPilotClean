@@ -1085,7 +1085,7 @@ export default function VehicleDetails() {
                     <Pressable
                       key={i}
                       accessibilityRole="link"
-                      onPress={() => c.url && Linking.openURL(c.url)}
+                      onPress={() => c.url && Linking.openURL(c.url).catch(() => {})}
                       style={({ pressed }) => [
                         styles.comparableRow,
                         { borderTopColor: theme.hairline },

@@ -38,8 +38,26 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 export function writeJsonAtomic(file: string, data: unknown): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
-  renameWithRetry(tmp, file);
+  try {
+    // Forced to the disk BEFORE the rename: without that, a power cut or host crash just after the rename can leave the real
+    // file empty (the new name on disk, its contents not yet).
+    const fd = fs.openSync(tmp, "w");
+    try {
+      fs.writeSync(fd, JSON.stringify(data, null, 2));
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
+    renameWithRetry(tmp, file);
+  } catch (err) {
+    // A full disk or a failed rename must not leave the temporary file behind to eat what space is left.
+    try {
+      fs.rmSync(tmp, { force: true });
+    } catch {
+      /* nothing more to do */
+    }
+    throw err;
+  }
 }
 
 // On Windows a rename over a file that something else has open at that instant (a virus scanner, the

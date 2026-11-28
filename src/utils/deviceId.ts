@@ -1,3 +1,4 @@
+import "react-native-get-random-values";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // A stable, self-generated id for this install. Before someone signs in it is
@@ -10,11 +11,31 @@ const STORAGE_KEY = "flippilot.deviceId";
 let cached: string | null = null;
 
 function randomId(): string {
-  const hex = () => Math.floor(Math.random() * 16).toString(16);
-  return `${Date.now().toString(16)}-${Array.from({ length: 16 }, hex).join("")}`;
+  // The phone's own random-number source where there is one (the polyfill above makes it available), not Math.random,
+  // which is predictable. A guessed id is all it would take to borrow an unowned phone's subscription.
+  const bytes = new Uint8Array(16);
+  const source = (globalThis as any).crypto;
+  if (source?.getRandomValues) source.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${Date.now().toString(16)}-${hex}`;
 }
 
-export async function getDeviceId(): Promise<string> {
+// Two screens asking for the id at the same moment on a first launch used to each make their own, and a scan token
+// minted under one was then refused under the other. Everyone now waits on the same lookup.
+let inFlight: Promise<string> | null = null;
+
+export function getDeviceId(): Promise<string> {
+  if (cached) return Promise.resolve(cached);
+  if (!inFlight) {
+    inFlight = loadDeviceId().finally(() => {
+      inFlight = null;
+    });
+  }
+  return inFlight;
+}
+
+async function loadDeviceId(): Promise<string> {
   if (cached) return cached;
 
   try {
