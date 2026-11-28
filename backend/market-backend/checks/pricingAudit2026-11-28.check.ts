@@ -1,7 +1,7 @@
 // Run with: npx tsx market-backend/checks/pricingAudit2026-11-28.check.ts (from the backend folder).
 // Pins the pricing fixes from the 28 Nov 2026 audit. Nothing real is called.
 import "./tempDataDir";
-import { isBulkListing, listingUnits, priceForPack, statesItsOwnSize } from "../bulkListingFilter";
+import { isBulkListing, isNotTheItem, listingUnits, priceForPack, statesItsOwnSize } from "../bulkListingFilter";
 import { parseListedPrice, parseAiPriceReply } from "../fetchMarketData";
 import { NOT_COMPARABLE } from "../../vehicle-pricing/estimateVehiclePrice";
 
@@ -46,6 +46,15 @@ eq("a real price still reads", ai('{"newPrice":1,"usedMin":0.5,"usedMax":2}')?.n
 // Vehicles: modern written-off categories (Cat S, Cat N) are not comparables either
 for (const t of ["VW Golf 2.0 TDI Cat S Repaired", "Ford Fiesta CAT N 2016", "Audi A3 Category S", "Golf Cat D"]) eq(t + " excluded", NOT_COMPARABLE.test(t), true);
 for (const t of ["VW Golf 2.0 TDI GTD 2016", "Ford Fiesta Titanium 1.0", "Cat 5 cable car lead"]) eq(t + " kept", NOT_COMPARABLE.test(t), false);
+
+// A book about the item is not the item (found live on eBay UK: cookbooks were 4 of 15 Instant Pot listings)
+const IP = "Instant Pot Duo Pressure Cooker";
+for (const t of ["The UK Instant Pot Duo Electric Pressure Cooker Cookbook For Beginners", "Instant Pot Cookbook Lot Pressure Cooker Recipes Instant Pot Obsession 2 Books", "Instant Pot Recipe Book Duo 60"]) eq(t.slice(0, 40) + " is a book", isNotTheItem(t, IP), true);
+for (const t of ["Thermomix TM6 with cookbook", "Instant Pot Duo 5.7L incl. recipe book", "Instant Pot Duo 5.7L & cookbook", "Instant Pot Duo 5.7L Pressure Cooker", "Kindle Paperwhite 8GB", "Dell Notebook Laptop"]) eq(t + " is kept", isNotTheItem(t, IP), false);
+eq("a scan for a cookbook keeps cookbooks", isNotTheItem("Jamie Oliver 5 Ingredients Cookbook", "Jamie Oliver Cookbook"), false);
+// Parts named by what they are
+eq("thermistor only is a part", isNotTheItem("Instant Pot Duo Nova 7-in-1 Multicooker 5.7L Thermistor Only", IP), true);
+eq("thermal fuse only is a part", isNotTheItem("Instant Pot Duo Nova Multicooker / Power Socket And Thermal Fuse Only", IP), true);
 
 console.log(fail ? fail + " FAILED" : "ALL PASS");
 process.exit(fail ? 1 : 0);

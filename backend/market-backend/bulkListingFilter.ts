@@ -287,6 +287,16 @@ export function extractVolume(text: string | null | undefined): number | null {
   return m ? parseFloat(m[1]) : null;
 }
 
+// A BOOK about the item is not the item: "The UK Instant Pot Duo Electric Pressure Cooker Cookbook For Beginners" (£9) and "Instant Pot Cookbook Lot ... 2 Books" matched
+// the search for an Instant Pot and were 4 of the 15 listings behind a median price of £10 (found live 28 Nov 2026, replaying the filters on eBay UK). Only a COOKBOOK or RECIPE
+// BOOK, and not one the appliance comes WITH ("Thermomix TM6 with cookbook", "incl. recipe book", "& cookbook", "free cookbook"); not when the search itself is for a book.
+const COOKBOOK_WORD = /\b(cook ?books?|recipe books?)\b/i;
+const COOKBOOK_COMES_WITH = /(?:\bwith\b|\bincl\w*\.?|\bplus\b|\bfree\b|\+|&)\s*(?:[\w-]+\s+){0,2}(?:cook ?books?|recipe books?)\b/i;
+export function isCookbookListing(title: string, query: string): boolean {
+  if (/book/i.test(query) || /\brecipes?\b/i.test(query)) return false;
+  return COOKBOOK_WORD.test(title) && !COOKBOOK_COMES_WITH.test(title);
+}
+
 // Listings for something that goes WITH the item, or for a broken one, are not
 // the item: a "JBL Charge 4 case" or "JBL Charge 4 for parts" says nothing about
 // what a working speaker is worth, but it matches the search and drags the price down.
@@ -295,7 +305,7 @@ export function extractVolume(text: string | null | undefined): number | null {
 // eBay's whole first page of results was every one of these, none caught by the words above —
 // they name a component, not an accessory, and none of the words below were on the list.
 const NOT_THE_ITEM =
-  /\b(case|cover|pouch|sleeve|skin|strap|lanyard|stand|mount|holder|bracket|cable|charger|charging|adapter|adaptor|battery|batteries|replacement|spare|spares|parts|repair|faulty|broken|damaged|untested|manual|sticker|decal|box only|empty box|not working|no power|dead|clip|hook|chuck|bits|brushes|gasket|nozzle|tank|filter|filters|descaler|descaling|valve|seal|seals|pipe|hose|jug|carafe|portafilter|group\s?head|3d model|3d render|digital model|cad model|stl file|render pack|motor|control board|circuit board|pcb|module|drum bearing|bearing|heater element|heating element|condenser unit|condenser box|drive belt|thermostat|capacitor|carbon brush|hinge|door|interlock|control panel)\b/gi;
+  /\b(case|cover|pouch|sleeve|skin|strap|lanyard|stand|mount|holder|bracket|cable|charger|charging|adapter|adaptor|battery|batteries|replacement|spare|spares|parts|repair|faulty|broken|damaged|untested|manual|sticker|decal|box only|empty box|not working|no power|dead|clip|hook|chuck|bits|brushes|gasket|nozzle|tank|filter|filters|descaler|descaling|valve|seal|seals|pipe|hose|jug|carafe|portafilter|group\s?head|3d model|3d render|digital model|cad model|stl file|render pack|motor|control board|circuit board|pcb|module|drum bearing|bearing|heater element|heating element|condenser unit|condenser box|drive belt|thermostat|thermistor|thermal fuse|capacitor|carbon brush|hinge|door|interlock|control panel)\b/gi;
 
 // The PLURAL of the accessory words "skin" and "cover" above, and "decal", "sticker" ("Sony WH-1000XM4 Headphones Skins Matrix Black", "Skins, Wraps & Covers", "Trek Marlin 7 2025 Decals"). The
 // list above only has the singular, so every one of these got through: found 10 Nov 2026 on a "Sony WH-1000XM4" scan with the shop search on, where eleven identical £25 "Headphones Skins"
@@ -394,6 +404,7 @@ export function isNotTheItem(
 ): boolean {
   if (!title) return false;
   if (isMadeForQuery(title, query)) return true;
+  if (isCookbookListing(title, query)) return true;
   const wanted = query.toLowerCase();
   // A capacity-rated item that's actually luggage doesn't get the appliance-only parts words (see
   // LUGGAGE_GOODS above); seating that's actually a sofa doesn't get the chair-only ones.
