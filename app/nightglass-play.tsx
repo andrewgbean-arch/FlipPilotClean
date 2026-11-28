@@ -16,7 +16,7 @@ const AMBER = "#f0b35b";
 /**
  * Full-screen player for Operation Nightglass. The page lays itself sideways
  * on an upright phone, so it plays in landscape although the app is
- * portrait-only. "Exit to FlipPilot" in the game's menu posts {type: "exit"}; reaching the end of
+ * portrait-only. "Exit to Folklens" in the game's menu posts {type: "exit"}; reaching the end of
  * a chapter posts {type: "finished", chapter}, and the way on to the next chapter is shown over it.
  */
 export default function NightglassPlayer() {
@@ -33,7 +33,7 @@ export default function NightglassPlayer() {
   const [finished, setFinished] = useState(false);
   const web = useRef<WebView>(null);
 
-  // The game makes its own sound. Pause it when FlipPilot goes to the
+  // The game makes its own sound. Pause it when Folklens goes to the
   // background (Android would otherwise keep playing) and resume on return.
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {

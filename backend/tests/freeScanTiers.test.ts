@@ -28,7 +28,7 @@ import { scanMeter } from "../middleware/scanMeter";
 
 // Found 2026-10-05: "5 free scans per device" was unlimited, because a device id is a string the client
 // makes up. Anyone could send a new one with every request, and the whole server shares one daily
-// lookup budget, so one script could use it up and show "busy" to everybody. Decided 2026-10-22: FlipPilot is
+// lookup budget, so one script could use it up and show "busy" to everybody. Decided 2026-10-22: Folklens is
 // free to use and you sign up to scan: MONTHLY_FREE_LIMIT a month per ACCOUNT, whatever phone id the request names.
 // A phone that is not signed in has no free scans, unless the server's ANONYMOUS_SCANS setting is on (a lever for testing).
 

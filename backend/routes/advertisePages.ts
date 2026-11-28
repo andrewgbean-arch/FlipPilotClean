@@ -8,7 +8,7 @@ import express, { Express, Request, Response } from "express";
  *
  *   /advertise          the portal (sign in, business details, book an advert, dashboard)
  *   /advertise/terms    the advertiser terms
- *   /advertise/admin    FlipPilot's own review page (it asks for the admin token; the data
+ *   /advertise/admin    Folklens' own review page (it asks for the admin token; the data
  *                       behind it is the /admin/adverts routes, which check that token)
  *
  * Plain files from backend/public/advertise: no build step, no outside scripts or fonts, so

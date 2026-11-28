@@ -112,7 +112,7 @@ const PaidCard = React.memo(function PaidCard({ advert }: { advert: BusinessAdve
   );
 });
 
-/** A paying advertiser's card, or one of FlipPilot's own promos filling an unsold place. */
+/** A paying advertiser's card, or one of Folklens' own promos filling an unsold place. */
 const SponsoredCard = React.memo(function SponsoredCard({ advert }: { advert: BusinessAdvert }) {
   return advert.house ? <HouseFeedCard advert={advert} /> : <PaidCard advert={advert} />;
 });

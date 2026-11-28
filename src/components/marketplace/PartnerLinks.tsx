@@ -5,8 +5,8 @@ import { useTheme } from "@/styles/ThemeContext";
 import { PARTNER_LINKS, openPartnerLink, type PartnerLinkKind } from "@/utils/partnerLinks";
 
 /**
- * FlipPilot's own two promotions: one for car dealers, one for businesses that
- * want to advertise. Labelled as FlipPilot's own, so nobody mistakes them for a
+ * Folklens' own two promotions: one for car dealers, one for businesses that
+ * want to advertise. Labelled as Folklens' own, so nobody mistakes them for a
  * listing or for someone else's ad.
  */
 export default function PartnerLinks() {
@@ -29,7 +29,7 @@ export default function PartnerLinks() {
             }}
           >
             <Text style={{ color: theme.muted, fontSize: 11, fontWeight: "700", letterSpacing: 0.5, marginBottom: 4 }}>
-              FROM FLIPPILOT
+              FROM FOLKLENS
             </Text>
             <Text style={{ color: theme.goldDeep, fontSize: 17, fontWeight: "800" }}>{link.title}</Text>
             <Text style={{ color: theme.text, fontSize: 14, lineHeight: 20, marginTop: 4 }}>{link.text}</Text>

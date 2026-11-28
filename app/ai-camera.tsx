@@ -152,7 +152,7 @@ export default function AiCameraScreen() {
     Linking.openSettings().catch(() =>
       Alert.alert(
         "Couldn't open Settings",
-        "Open your phone's Settings, find FlipPilot and allow Camera access."
+        "Open your phone's Settings, find Folklens and allow Camera access."
       )
     );
   };
@@ -269,7 +269,7 @@ export default function AiCameraScreen() {
         <Text style={[styles.permissionText, stableWeight]}>
           {canAskAgain
             ? "Camera access is required"
-            : "Camera access is turned off for FlipPilot. Turn it on in Settings to identify items with your camera."}
+            : "Camera access is turned off for Folklens. Turn it on in Settings to identify items with your camera."}
         </Text>
         <Pressable
           style={styles.permissionButton}

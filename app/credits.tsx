@@ -118,7 +118,7 @@ export default function CreditsScreen() {
           <ActivityIndicator color={theme.gold} />
         ) : onPro ? (
           <>
-            <Text style={[styles.label, { color: theme.muted }]}>FlipPilot Pro</Text>
+            <Text style={[styles.label, { color: theme.muted }]}>Folklens Pro</Text>
             <Text style={[styles.big, { color: theme.gold }]}>Pro</Text>
             <Text style={[styles.body, { color: theme.text }]}>Unlimited scans (up to {allowance.proDailyLimit} a day)</Text>
             <Text style={[styles.small, { color: theme.muted, textAlign: "center" }, stableWeight]}>
@@ -200,7 +200,7 @@ export default function CreditsScreen() {
           </Text>
 
           {!available ? (
-            <Text style={[styles.small, { color: theme.muted }]}>Buying credits works in the FlipPilot app on your phone.</Text>
+            <Text style={[styles.small, { color: theme.muted }]}>Buying credits works in the Folklens app on your phone.</Text>
           ) : !packs.some((p) => p.pkg) ? (
             <Text style={[styles.small, { color: theme.muted }]}>{"Credit packs aren't available to buy just yet. Check back soon."}</Text>
           ) : null}

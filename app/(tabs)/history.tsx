@@ -358,7 +358,7 @@ export default function HistoryScreen() {
     try {
       await Share.share({
         message: header + rows,
-        title: "FlipPilot Export",
+        title: "Folklens Export",
       });
     } catch {
       showOverlayMessage("Export failed");

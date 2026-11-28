@@ -56,7 +56,7 @@ import { shouldCount } from "../utils/advertEventGate";
  * never stored or logged (a header, not the address, so the request log does not
  * carry it). A phone that sends none is only shown nationwide adverts.
  *
- * The admin side is for whoever runs FlipPilot: off unless ADMIN_TOKEN is set,
+ * The admin side is for whoever runs Folklens: off unless ADMIN_TOKEN is set,
  * and then it needs that token in the x-admin-token header. Every advert goes
  * through three checks on the way to being live:
  *   1. wording and link rules (swearing is always refused; scam wording and

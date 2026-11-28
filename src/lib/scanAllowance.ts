@@ -1,7 +1,7 @@
 // What this person has for scanning, as the server's GET /credits tells it, and the words the app puts to it.
 // Kept free of React Native so it can be checked on its own (see src/utils/checks/scanAllowance.check.ts).
 //
-// The plan (chosen 22 Oct 2026): FlipPilot is free to use. You sign up (an email and a one-time code) and get 100 free scans
+// The plan (chosen 22 Oct 2026): Folklens is free to use. You sign up (an email and a one-time code) and get 100 free scans
 // a month; Pro (4.99 a month) is unlimited with a fair-use ceiling a day, and adds a shop-price check on pricier items and
 // export to eBay. Credit packs are no longer sold, though credits someone already holds still work.
 

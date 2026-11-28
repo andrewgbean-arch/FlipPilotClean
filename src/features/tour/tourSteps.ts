@@ -20,17 +20,17 @@ export type TourStep = {
 };
 
 // Home (scan tile, settings gear) -> Scan -> History -> its Favourites tab -> Marketplace -> Motors.
-// "Flip Pilot" in every spoken line: "FlipPilot" run together reads as "flip a lot" to the phone's TTS.
+// "Folklens" in every spoken line: "Folklens" run together reads as "flip a lot" to the phone's TTS.
 export const TOUR_STEPS: TourStep[] = [
   {
     id: "home.scan-tile",
     screen: "/home" as Href,
     targetId: "home.scan-tile",
     title: "Scan to see what it's worth",
-    body: "Point the camera at a barcode, or take a photo of anything else. FlipPilot works out what it is and a fair price to buy and sell it for.",
-    // "FlipPilot" run together reads as "flip a lot" to the phone's TTS — the spoken line gets a
+    body: "Point the camera at a barcode, or take a photo of anything else. Folklens works out what it is and a fair price to buy and sell it for.",
+    // "Folklens" run together reads as "flip a lot" to the phone's TTS — the spoken line gets a
     // space the written title doesn't need.
-    say: "Point the camera at a barcode, or take a photo of anything else, and Flip Pilot works out what it's worth.",
+    say: "Point the camera at a barcode, or take a photo of anything else, and Folklens works out what it's worth.",
   },
   {
     id: "home.settings",

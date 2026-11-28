@@ -1,5 +1,5 @@
 /**
- * FlipPilot Mega FlipScore Engine (v3)
+ * Folklens Mega FlipScore Engine (v3)
  * Combines:
  * - Profit margin
  * - Demand score

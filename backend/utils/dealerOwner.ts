@@ -1,5 +1,5 @@
 /**
- * A dealership that lists through FlipPilot Dealer OS owns its listings under an
+ * A dealership that lists through Folklens Dealer OS owns its listings under an
  * id starting with this. A phone's device id may never start with it (the
  * account guard refuses one), so nobody can act as a dealership by naming its id;
  * only the Dealer OS server, holding the bridge key, can.

@@ -101,7 +101,7 @@ export default function IntroScreen() {
         style={styles.video}
         contentFit="cover"
         nativeControls={false}
-        accessibilityLabel="FlipPilot"
+        accessibilityLabel="Folklens"
       />
       <View
         style={[

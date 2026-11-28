@@ -1,4 +1,4 @@
-// FlipPilot adverts admin: read every advert as it will look, then approve it, turn it down (saying
+// Folklens adverts admin: read every advert as it will look, then approve it, turn it down (saying
 // why), mark an invoice paid, pause or delete it. Uses the /admin/adverts routes, which check the
 // admin token. The token is kept for this browser tab only (sessionStorage), never saved.
 

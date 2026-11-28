@@ -89,7 +89,7 @@ async function request(path: string, options: RequestOptions = {}): Promise<any>
   if (!API_CONFIGURED) {
     throw new ApiError(
       "not-configured",
-      "This version of FlipPilot isn't connected to a server yet, so scanning isn't available. Please update the app."
+      "This version of Folklens isn't connected to a server yet, so scanning isn't available. Please update the app."
     );
   }
 
@@ -199,7 +199,7 @@ async function request(path: string, options: RequestOptions = {}): Promise<any>
     console.log("Network error on", path, err);
     throw new ApiError(
       "offline",
-      "Couldn't reach the FlipPilot server. Check your internet connection and try again."
+      "Couldn't reach the Folklens server. Check your internet connection and try again."
     );
   } finally {
     clearTimeout(timer);

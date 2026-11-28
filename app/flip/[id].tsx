@@ -756,7 +756,7 @@ export default function FlipDetails() {
           {origin ? (
             <Text style={[styles.shareMeta, { color: theme.muted }, stableWeight]}>Origin: {origin}</Text>
           ) : null}
-          <Text style={[styles.shareLogo, { color: theme.gold }]}>FlipPilot</Text>
+          <Text style={[styles.shareLogo, { color: theme.gold }]}>Folklens</Text>
         </View>
       </ScrollView>
 

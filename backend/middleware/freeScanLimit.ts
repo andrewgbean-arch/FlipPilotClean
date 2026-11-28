@@ -6,7 +6,7 @@ import { dataPath, writeJsonAtomic } from "../config/dataDir";
    /identify-barcode and /identify-image only — /price is step 2 of a scan already
    counted at step 1, not a second lookup.
 
-   Changed 22 Oct 2026 (owner's decision): FlipPilot is free to use, and you sign up (an email address and
+   Changed 22 Oct 2026 (owner's decision): Folklens is free to use, and you sign up (an email address and
    a one-time code, no password) to scan.
 
      - Signed in: MONTHLY_FREE_LIMIT (100) a month, counted per ACCOUNT, whatever device id the request

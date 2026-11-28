@@ -18,7 +18,7 @@ import { allowedDeviceIds } from "./sellingGate";
 import { networkOf } from "../utils/clientAddress";
 
 /**
- * What a lookup (barcode, photo or search) costs the person. FlipPilot is free to use: you sign up (an email address
+ * What a lookup (barcode, photo or search) costs the person. Folklens is free to use: you sign up (an email address
  * and a one-time code) and get MONTHLY_FREE_LIMIT (100) free scans a month; the Pro plan (4.99 pounds a month) is
  * unlimited, with a fair-use ceiling a day. In this order:
  *
@@ -196,7 +196,7 @@ export async function scanMeter(req: Request, res: Response, next: NextFunction)
     console.log("SCAN METER ERROR:", err?.message || err);
     res.status(503).json({
       error: "busy",
-      message: "FlipPilot is having trouble right now. Please try again in a moment.",
+      message: "Folklens is having trouble right now. Please try again in a moment.",
     });
   }
 }

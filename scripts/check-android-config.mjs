@@ -5,7 +5,7 @@
 // It reads app.config.js the way Expo does and fails if a permission or service the app does not use has crept back in
 // (the audio plugin adds the microphone and a media foreground service unless told not to, the Expo template adds a debug
 // overlay permission, and the secure-store library brings in the fingerprint permissions). Google Play shows these to
-// people and asks for a separate declaration for foreground services, so the list is kept to what FlipPilot really uses.
+// people and asks for a separate declaration for foreground services, so the list is kept to what Folklens really uses.
 //
 // The second half asks Expo for the manifest it would write (a few seconds) and checks the real result, not just the settings.
 
@@ -41,7 +41,7 @@ const kept = [...(manifest["uses-permission"] ?? []), ...(manifest["uses-permiss
   .filter((p) => p.$["tools:node"] !== "remove")
   .map((p) => p.$["android:name"].replace("android.permission.", ""));
 const ALLOWED = new Set(["ACCESS_COARSE_LOCATION", "CAMERA", "INTERNET", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE", "VIBRATE", "MODIFY_AUDIO_SETTINGS"]);
-for (const p of kept) need(ALLOWED.has(p), `${p} is in the Android manifest but is not on the list of permissions FlipPilot uses (update ALLOWED in scripts/check-android-config.mjs only if the app now really needs it)`);
+for (const p of kept) need(ALLOWED.has(p), `${p} is in the Android manifest but is not on the list of permissions Folklens uses (update ALLOWED in scripts/check-android-config.mjs only if the app now really needs it)`);
 for (const p of ["ACCESS_COARSE_LOCATION", "CAMERA", "INTERNET"]) need(kept.includes(p), `${p} is missing from the Android manifest and the app needs it`);
 const services = manifest.application[0].service ?? [];
 need(services.length === 0, `the manifest declares services (${services.map((s) => s.$["android:name"]).join(", ")}): a foreground service needs its own Play declaration`);

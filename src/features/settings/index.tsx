@@ -192,7 +192,7 @@ export default function SettingsScreen() {
   // phone and into the server's settings.
   const shareDeviceId = () => {
     if (!deviceId) return;
-    Share.share({ message: deviceId, title: "FlipPilot device ID" }).catch(() => {});
+    Share.share({ message: deviceId, title: "Folklens device ID" }).catch(() => {});
   };
 
   const [dataBusy, setDataBusy] = useState(false);
@@ -293,7 +293,7 @@ export default function SettingsScreen() {
     setDataBusy(true);
     try {
       const json = await exportMyData();
-      await Share.share({ title: "My FlipPilot data", message: json });
+      await Share.share({ title: "My Folklens data", message: json });
     } catch (err: any) {
       Alert.alert("Couldn't get your data", err?.message ?? "Check your connection and try again.");
     } finally {
@@ -341,7 +341,7 @@ export default function SettingsScreen() {
     if (ebayBusy) return;
 
     if (ebayConnected) {
-      Alert.alert("Disconnect eBay?", "FlipPilot will no longer be able to export listings to your eBay account.", [
+      Alert.alert("Disconnect eBay?", "Folklens will no longer be able to export listings to your eBay account.", [
         { text: "Cancel", style: "cancel" },
         {
           text: "Disconnect",
@@ -377,7 +377,7 @@ export default function SettingsScreen() {
     ? build != null
       ? `Version ${version} (${build})`
       : `Version ${version}`
-    : "FlipPilot";
+    : "Folklens";
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -457,7 +457,7 @@ export default function SettingsScreen() {
           <MenuRow
             Icon={Storefront}
             title="Car dealers"
-            subtitle="Manage your stock and list free with FlipPilot Dealer OS"
+            subtitle="Manage your stock and list free with Folklens Dealer OS"
             onPress={() => openPartnerLink("dealers")}
           />
           <MenuRow
@@ -474,7 +474,7 @@ export default function SettingsScreen() {
         <View style={[styles.group, card]}>
           <MenuRow
             Icon={BookOpen}
-            title="How to use FlipPilot"
+            title="How to use Folklens"
             subtitle="Scanning, pricing, selling and plans"
             onPress={() => router.push("/help")}
             divider
@@ -492,7 +492,7 @@ export default function SettingsScreen() {
         <View style={[styles.group, card]}>
           <MenuRow
             Icon={Star}
-            title="Rate FlipPilot"
+            title="Rate Folklens"
             subtitle="Tell us what you think of the app"
             onPress={() => router.push("/rate")}
           />
@@ -510,7 +510,7 @@ export default function SettingsScreen() {
           <MenuRow
             Icon={FileText}
             title="Terms of Use"
-            subtitle="The rules for using FlipPilot and the marketplace"
+            subtitle="The rules for using Folklens and the marketplace"
             onPress={() => openLegalLink(LEGAL.termsUrl, "The terms of use")}
             divider
           />
@@ -584,7 +584,7 @@ export default function SettingsScreen() {
         {/* ABOUT */}
         <SectionTitle>About</SectionTitle>
         <View style={[styles.group, card]}>
-          <InfoRow Icon={Info} title="FlipPilot" subtitle={versionText} />
+          <InfoRow Icon={Info} title="Folklens" subtitle={versionText} />
 
           {/* Needed when a test phone has to be let through the selling gate. */}
           {deviceId && (

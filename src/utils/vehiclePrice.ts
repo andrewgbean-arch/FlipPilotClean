@@ -35,7 +35,7 @@ export async function estimateVehiclePrice(input: {
     return {
       ok: false,
       error: "offline",
-      message: "Couldn't reach the FlipPilot server. Check your connection and try again.",
+      message: "Couldn't reach the Folklens server. Check your connection and try again.",
     };
   }
 }

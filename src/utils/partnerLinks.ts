@@ -11,18 +11,18 @@ export const PARTNER_LINKS: Record<
 > = {
   dealers: {
     title: "Car dealer?",
-    text: "Manage your stock and list your cars on FlipPilot Marketplace free with FlipPilot Dealer OS.",
+    text: "Manage your stock and list your cars on Folklens Marketplace free with Folklens Dealer OS.",
     button: "Find out more",
-    subject: "FlipPilot Dealer OS enquiry",
-    body: "Hello, I'm a car dealer and I'd like to know more about FlipPilot Dealer OS and listing my stock on the Marketplace.\n\nDealership name:\nWebsite:\nPhone:",
+    subject: "Folklens Dealer OS enquiry",
+    body: "Hello, I'm a car dealer and I'd like to know more about Folklens Dealer OS and listing my stock on the Marketplace.\n\nDealership name:\nWebsite:\nPhone:",
     url: () => LEGAL.dealersUrl,
   },
   advertise: {
     title: "Advertise your business",
-    text: "Reach local sellers and buyers with a sponsored spot in FlipPilot. See the prices, add your logo and photos, and book online.",
+    text: "Reach local sellers and buyers with a sponsored spot in Folklens. See the prices, add your logo and photos, and book online.",
     button: "Advertise with us",
-    subject: "FlipPilot advertising enquiry",
-    body: "Hello, I'd like to advertise my business in FlipPilot.\n\nBusiness name:\nWebsite:\nPhone:\nWhat I'd like to promote:",
+    subject: "Folklens advertising enquiry",
+    body: "Hello, I'd like to advertise my business in Folklens.\n\nBusiness name:\nWebsite:\nPhone:\nWhat I'd like to promote:",
     // The advertising portal on our own server (a business books, pays and follows its adverts there),
     // unless EXPO_PUBLIC_ADVERTISE_URL points somewhere else.
     url: () => LEGAL.advertiseUrl || (API_CONFIGURED ? `${BASE_URL.replace(/\/+$/, "")}/advertise/` : ""),

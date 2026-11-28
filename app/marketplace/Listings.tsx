@@ -188,7 +188,7 @@ export default function Listings() {
   // The advert this phone saw longest ago goes first, so people meet different ones.
   const ordered = useRotated(feed.adverts);
   const houseOrder = useRotated(HOUSE_ADVERTS);
-  // Places nobody has bought are filled with FlipPilot's own promos, after every paying advertiser.
+  // Places nobody has bought are filled with Folklens' own promos, after every paying advertiser.
   // Only once the server has answered and both lists are sorted, so a paid advert never gets bumped by a late arrival.
   const answered = feed !== NO_ADVERTS && (feed.adverts.length === 0 || ordered.length > 0) && houseOrder.length > 0;
   const rows = useMemo(() => {

@@ -39,7 +39,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Scan before you pay",
         paragraphs: [
-          "Scan it, or look it up, before money changes hands. FlipPilot shows what similar items are listed for. Those are asking prices, so expect to sell a little below them.",
+          "Scan it, or look it up, before money changes hands. Folklens shows what similar items are listed for. Those are asking prices, so expect to sell a little below them.",
           "If only one or two listings turn up, treat the price as a rough guess, not a promise.",
         ],
       },
@@ -106,7 +106,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Asking prices aren't selling prices",
         paragraphs: [
-          "The prices FlipPilot finds are what people are asking. Some of those items won't sell at that price. Pitch yours a little below similar listings in the same condition, and it should go first.",
+          "The prices Folklens finds are what people are asking. Some of those items won't sell at that price. Pitch yours a little below similar listings in the same condition, and it should go first.",
         ],
       },
       {
@@ -185,7 +185,7 @@ export const GUIDES: Guide[] = [
         bullets: [
           "Meet in daylight, somewhere busy, and bring someone with you if you can.",
           "Let the buyer see the item before they pay, and see the money before they take it.",
-          "Keep your chat inside FlipPilot, so there's a record, and report anyone who pushes you off the app.",
+          "Keep your chat inside Folklens, so there's a record, and report anyone who pushes you off the app.",
         ],
       },
       {

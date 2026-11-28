@@ -74,7 +74,7 @@ export function markPaid(ad: Advert, months: number, now = new Date()) {
  * The launch offer's promise: if a business's first paid month is quieter than it hoped, it can
  * ask for a month free. Any booking made under the launch offer can ask once, from the end of its
  * first paid month until FREE_MONTH_ASK_MONTHS months after that, while the advert is still
- * running. A person at FlipPilot then adds it (see grantFreeMonth).
+ * running. A person at Folklens then adds it (see grantFreeMonth).
  */
 export const FREE_MONTH_ASK_MONTHS = 2;
 

@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FlipPilot Dealer OS</title>
-<meta name="description" content="FlipPilot Dealer OS: stock, diary, rota, customers, invoices and an AI assistant for UK car dealers, with an app for your staff's phones. Ask for a demo.">
+<title>Folklens Dealer OS</title>
+<meta name="description" content="Folklens Dealer OS: stock, diary, rota, customers, invoices and an AI assistant for UK car dealers, with an app for your staff's phones. Ask for a demo.">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <main class="page">
 
   <header class="mast">
-    <nav class="crumbs"><a href="../">FlipPilot</a> &rsaquo; Dealers</nav>
-    <span class="label">FlipPilot &middot; Dealer OS</span>
+    <nav class="crumbs"><a href="../">Folklens</a> &rsaquo; Dealers</nav>
+    <span class="label">Folklens &middot; Dealer OS</span>
     <h1>Run your dealership from one place.</h1>
-    <p class="lede">FlipPilot Dealer OS is software for UK car dealers: your stock, your diary, your team and your customers together, with a phone app your staff can use on the forecourt. Ask for a demo and we’ll show you it working with a dealership like yours.</p>
+    <p class="lede">Folklens Dealer OS is software for UK car dealers: your stock, your diary, your team and your customers together, with a phone app your staff can use on the forecourt. Ask for a demo and we’ll show you it working with a dealership like yours.</p>
   </header>
 
   <section aria-labelledby="does-h">
@@ -61,12 +61,12 @@
         <div class="check"><input type="checkbox" name="int" value="Customers and wanted cars"><div class="t"><b>Customers and wanted cars</b></div></div>
         <div class="check"><input type="checkbox" name="int" value="Invoices and bookkeeping"><div class="t"><b>Invoices and bookkeeping</b></div></div>
         <div class="check"><input type="checkbox" name="int" value="Pilot Brain AI assistant"><div class="t"><b>Pilot Brain AI assistant</b></div></div>
-        <div class="check"><input type="checkbox" name="int" value="Listing cars on the FlipPilot marketplace"><div class="t"><b>Listing cars on the FlipPilot marketplace</b></div></div>
+        <div class="check"><input type="checkbox" name="int" value="Listing cars on the Folklens marketplace"><div class="t"><b>Listing cars on the Folklens marketplace</b></div></div>
         <div class="field"><label for="notes">Anything else? <span class="muted">(optional)</span></label><textarea id="notes"></textarea></div>
       </fieldset>
 
       <div class="actions">
-        <button class="btn" type="submit">Prepare my email to FlipPilot</button>
+        <button class="btn" type="submit">Prepare my email to Folklens</button>
         <span class="muted" id="msg" role="status"></span>
       </div>
 
@@ -97,7 +97,7 @@
   function buildText() {
     var interests = Array.prototype.slice.call(document.querySelectorAll('input[name="int"]:checked')).map(function (i) { return i.value; });
     return (
-      "FlipPilot Dealer OS enquiry\n\n" +
+      "Folklens Dealer OS enquiry\n\n" +
       line("Dealership", $("biz").value.trim()) +
       line("Contact", $("contact").value.trim()) +
       line("Email", $("email").value.trim()) +

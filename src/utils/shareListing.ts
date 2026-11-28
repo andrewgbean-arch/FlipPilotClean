@@ -20,7 +20,7 @@ export function listingShareText(listing: ShareableListing): string {
     `${listing.title} - £${listing.price}`,
     listing.description?.trim() || null,
     listing.location ? `Location: ${listing.location}` : null,
-    "Listed with FlipPilot",
+    "Listed with Folklens",
   ].filter((line): line is string => Boolean(line));
 
   return lines.join("\n\n");

@@ -4,7 +4,7 @@ import { deleteUserData } from "./userData";
 
 /**
  * Erasing an account, in one place. The app's "Delete my account", a request by email to the person who
- * runs FlipPilot, and the clean-up of an account nobody has used for two years all do exactly this, so
+ * runs Folklens, and the clean-up of an account nobody has used for two years all do exactly this, so
  * none of them can leave something behind that another one would have removed.
  */
 

@@ -90,7 +90,7 @@ export function checkoutRequest(ad: Advert, email: string, launchCoupon: boolean
           currency: "gbp",
           unit_amount: b.monthlyPence,
           recurring: { interval: "month" },
-          product_data: { name: `FlipPilot advert: ${names}`, description: `"${ad.title}", within ${ad.radiusMiles ?? 50} miles of ${ad.postcode ?? "your business"}` },
+          product_data: { name: `Folklens advert: ${names}`, description: `"${ad.title}", within ${ad.radiusMiles ?? 50} miles of ${ad.postcode ?? "your business"}` },
         },
       },
     },
@@ -126,7 +126,7 @@ export const billing = {
     await stripe("POST", `/customers/${encodeURIComponent(customerId)}/balance_transactions`, {
       amount: -Math.abs(Math.round(pence)),
       currency: "gbp",
-      description: `FlipPilot free month: "${advertTitle}"`.slice(0, 350),
+      description: `Folklens free month: "${advertTitle}"`.slice(0, 350),
     });
   },
 

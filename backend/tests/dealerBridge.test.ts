@@ -18,7 +18,7 @@ import { listingStatus } from "../utils/listingStatus";
 import { loadListings, saveListings } from "../routes/publishedListings";
 import { runRetention } from "../utils/retentionJob";
 
-// The Dealer OS link (built 24 Sep 2026, merged 23 Oct): FlipPilot Dealer OS lists a dealership's cars here and answers the people who
+// The Dealer OS link (built 24 Sep 2026, merged 23 Oct): Folklens Dealer OS lists a dealership's cars here and answers the people who
 // write about them, with a key only its server holds. These run the real bridge routes together with the real sign-in guard, the
 // messages and the public feed, on a throwaway data folder. They are what the branch never had in the repo.
 

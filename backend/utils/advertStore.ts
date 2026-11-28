@@ -5,7 +5,7 @@ import type { AiReview } from "./advertReview";
 import { dataPath, writeJsonAtomic } from "../config/dataDir";
 
 /**
- * Paid adverts, booked by hand by whoever runs FlipPilot.
+ * Paid adverts, booked by hand by whoever runs Folklens.
  *
  * An advert is only ever shown when someone has really paid for it and it has
  * been approved: there is no default list and no filler. Each one is booked for
@@ -143,7 +143,7 @@ export type Advert = {
   overrodeAi?: boolean;
 
   /* Booked by the business itself, through the advertising portal. */
-  /** The FlipPilot account that booked it. Private. */
+  /** The Folklens account that booked it. Private. */
   ownerAccountId?: string | null;
   /** "/uploads/<name>": the business's logo. */
   logo?: string | null;

@@ -52,7 +52,7 @@ export function buildConversations(caller: string, req: Request): Conversation[]
       const last = msgs[msgs.length - 1];
       // "me" is whoever is asking: the buyer's own words if a buyer, the seller's if a seller.
       const mine = asSeller ? last.author === "seller" : last.author === "buyer";
-      // FlipPilot's own note is the seller's action to the seller and news to the buyer.
+      // Folklens' own note is the seller's action to the seller and news to the buyer.
       const lastFrom: "me" | "them" =
         last.author === "system" ? (asSeller ? "me" : "them") : mine ? "me" : "them";
 

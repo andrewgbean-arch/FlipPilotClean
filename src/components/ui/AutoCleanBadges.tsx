@@ -24,7 +24,7 @@ export default function BackgroundBadges({ data, theme }: Props) {
         Background: {data.style === "white"
           ? "White Studio"
           : data.style === "flipBlue"
-          ? "FlipPilot Blue"
+          ? "Folklens Blue"
           : "Gold Glow"}
       </Text>
     </View>

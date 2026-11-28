@@ -54,7 +54,7 @@ export function exportUserData(deviceId: string) {
         .filter((m: any) => m?.threadId)
         .reduce((acc: Record<string, any[]>, m: any) => {
           (acc[m.threadId] ??= []).push({
-            from: m.author === "system" ? "FlipPilot" : m.author === "seller" ? "you" : "buyer",
+            from: m.author === "system" ? "Folklens" : m.author === "seller" ? "you" : "buyer",
             message: m.message,
             timestamp: iso(m.timestamp),
           });
@@ -76,7 +76,7 @@ export function exportUserData(deviceId: string) {
             listingId: l.id,
             listingTitle: l.title ?? null,
             messages: thread.map((m: any) => ({
-              from: m.author === "system" ? "FlipPilot" : m.author === "buyer" ? "you" : "seller",
+              from: m.author === "system" ? "Folklens" : m.author === "buyer" ? "you" : "seller",
               message: m.message,
               timestamp: iso(m.timestamp),
             })),
@@ -90,7 +90,7 @@ export function exportUserData(deviceId: string) {
   return {
     generatedAt: new Date().toISOString(),
     about:
-      "Everything FlipPilot holds that is yours on our servers. Your saved flips, photos and history live on your phone and are not here.",
+      "Everything Folklens holds that is yours on our servers. Your saved flips, photos and history live on your phone and are not here.",
     deviceId,
     sellerProfile: seller
       ? {
@@ -141,7 +141,7 @@ export function exportUserData(deviceId: string) {
 /**
  * What is held under a signed-in account itself, beside what is held under its device id: the account
  * (the email address and its dates), its credits, its story progress and its free-scan count. Both
- * "Download my data" in the app and a request by email to the person who runs FlipPilot use this.
+ * "Download my data" in the app and a request by email to the person who runs Folklens use this.
  */
 export function exportAccountExtras(account: Account) {
   return {

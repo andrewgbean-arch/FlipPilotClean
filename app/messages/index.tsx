@@ -130,7 +130,7 @@ const NO_BANNER: FeedAdverts = { adverts: [] };
 /**
  * The banner at the top of the inbox: one advertiser at a time, the one this phone saw longest ago,
  * so every visit brings a different one until each has had a turn. When nobody has booked it, one of
- * FlipPilot's own promos takes the place. Only its buttons open anything.
+ * Folklens' own promos takes the place. Only its buttons open anything.
  */
 function MessagesBanner() {
   const data = useAdverts<FeedAdverts>("messages", NO_BANNER);

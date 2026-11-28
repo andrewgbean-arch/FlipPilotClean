@@ -12,7 +12,7 @@ import { loadListings, saveListings } from "../routes/publishedListings";
 import { loadSellerStore, saveSellerStore } from "../routes/sellers";
 import { loadFairs, saveFairs } from "../routes/fairs";
 
-// Someone who can't use the app (lost phone, uninstalled) emails us. The person who runs FlipPilot can then
+// Someone who can't use the app (lost phone, uninstalled) emails us. The person who runs Folklens can then
 // do what the app's "Download my data" and "Delete my account" do, by the email address on the account.
 // These tests hold that to the same result as the app's own buttons, and to nobody else's data.
 
@@ -74,7 +74,7 @@ const ownListings = (dev: string) => loadListings().filter((l: any) => l.deviceI
 const ownFairs = (dev: string) => loadFairs().filter((f: any) => f.ownerDeviceId === dev).length;
 const ownSellers = (dev: string) => loadSellerStore().sellers.filter((s: any) => s.deviceId === dev).length;
 
-describe("the person who runs FlipPilot, asked by email", () => {
+describe("the person who runs Folklens, asked by email", () => {
   test("both routes are closed without the admin token", async () => {
     const who = seed("closed-door@example.com");
     const wrongTokens: Record<string, string>[] = [{}, { "x-admin-token": "not-the-token" }];

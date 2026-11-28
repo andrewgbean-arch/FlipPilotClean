@@ -3,7 +3,7 @@ import path from "path";
 import { dataPath, writeJsonAtomic } from "../config/dataDir";
 
 /**
- * The businesses that advertise through the advertising portal: one profile per FlipPilot
+ * The businesses that advertise through the advertising portal: one profile per Folklens
  * account. What goes on their adverts (name, logo, phone, address, website) comes from here, so a
  * business sets it once. The account itself (email, sign-in) stays in accountStore.
  */

@@ -8,7 +8,7 @@ import { dataPath, writeJsonAtomic } from "../config/dataDir";
  * feedback loop for pricing bugs: today's whole session has been the owner finding these by hand,
  * one scan at a time; this lets any customer flag one instead, with enough context (the exact
  * title, the exact numbers) to reproduce and fix it without needing to ask them anything more.
- * Read by whoever runs FlipPilot at /admin/price-reports, which never shows the device id.
+ * Read by whoever runs Folklens at /admin/price-reports, which never shows the device id.
  */
 
 const PRICE_REPORT_PATH = dataPath("price-reports.json");
@@ -104,7 +104,7 @@ export function purgePriceReportsBefore(cutoff: Date): number {
   return items.length - kept.length;
 }
 
-/** For the person running FlipPilot: newest first, with no device id (only a short fingerprint to tell phones apart). */
+/** For the person running Folklens: newest first, with no device id (only a short fingerprint to tell phones apart). */
 export function priceReportList(days: number, now = Date.now()) {
   const since = now - days * 24 * 3_600_000;
   const items = load()

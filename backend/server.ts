@@ -224,7 +224,7 @@ const BUILD = buildInfo(process.env, new Date().toISOString());
 app.get("/", (_req, res) => {
   res.status(200).json({
     ok: true,
-    message: "FlipPilot backend running",
+    message: "Folklens backend running",
     timestamp: new Date().toISOString(),
     ...BUILD
   });
@@ -360,7 +360,7 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
    START SERVER
 ------------------------------------------------------- */
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`🔥 FlipPilot backend listening on http://0.0.0.0:${PORT}`);
+  console.log(`🔥 Folklens backend listening on http://0.0.0.0:${PORT}`);
   console.log(`Data folder: ${DATA_DIR}`);
 });
 

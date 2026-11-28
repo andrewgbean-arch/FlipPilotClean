@@ -2,7 +2,7 @@ import crypto from "crypto";
 import type { NextFunction, Request, Response } from "express";
 
 /**
- * The link between FlipPilot Dealer OS and this Marketplace. Dealer OS holds
+ * The link between Folklens Dealer OS and this Marketplace. Dealer OS holds
  * MARKETPLACE_BRIDGE_KEY and sends it in x-bridge-key; nothing else can reach a
  * /bridge route. With no key set on this server the routes do not exist (404),
  * and a key shorter than 32 characters is treated as not set.

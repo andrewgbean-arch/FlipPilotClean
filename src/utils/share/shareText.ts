@@ -3,7 +3,7 @@ import { ShareFlipBase } from "./types";
 import { formatMoney, formatROI, proFlipBadge } from "./shareFormats";
 
 export async function shareText(flip: ShareFlipBase, compact = false) {
-  let msg = `✈️ FlipPilot — ${compact ? "Quick Share" : "Flip Summary"}\n\n`;
+  let msg = `✈️ Folklens — ${compact ? "Quick Share" : "Flip Summary"}\n\n`;
 
   msg += `📦 ${flip.title}\n`;
   msg += `Buy: ${formatMoney(flip.buyPrice)}\n`;
@@ -19,5 +19,5 @@ export async function shareText(flip: ShareFlipBase, compact = false) {
 
   msg += `\n${proFlipBadge(flip.isProFlip ?? false, flip.flipScore)}`;
 
-  await Share.share({ message: msg, title: "FlipPilot Flip" });
+  await Share.share({ message: msg, title: "Folklens Flip" });
 }

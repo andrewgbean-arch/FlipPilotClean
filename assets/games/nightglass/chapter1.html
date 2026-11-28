@@ -690,7 +690,7 @@ const Sound = {
   sfx_typewriter(t) { this.burst(t, 'bandpass', 2400 + Math.random() * 800, 3, 0.04, 0.12); },
 };
 
-// Hosts (like the FlipPilot app) can pause and resume the game's sound.
+// Hosts (like the Folklens app) can pause and resume the game's sound.
 window.NightglassAudio = { pause: () => Sound.pauseAll(), resume: () => Sound.resumeAll() };
 document.addEventListener('visibilitychange', () => (document.hidden ? Sound.pauseAll() : Sound.resumeAll()));
 window.addEventListener('pagehide', () => Sound.pauseAll());
@@ -2670,14 +2670,14 @@ function fit() {
 window.addEventListener('orientationchange', () => setTimeout(fit, 250));
 window.addEventListener('resize', fit);
 fit();
-// Inside the FlipPilot app the game runs in a WebView; this hands control back.
+// Inside the Folklens app the game runs in a WebView; this hands control back.
 const EMBEDDED = typeof window !== 'undefined' && !!window.ReactNativeWebView;
 function exitToApp() {
   try { Voice.stop(); Sound.stopMusic(); Sound.setAmbience([]); } catch (e) { /* audio may not be running */ }
   try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'exit' })); } catch (e) { /* not embedded */ }
 }
 // Called when a chapter's final scene has played: remembered on the device, and
-// told to the FlipPilot app, which offers the next chapter.
+// told to the Folklens app, which offers the next chapter.
 function chapterFinished() {
   const n = +((CHAPTER.saveKey.match(/\d+/) || ['1'])[0]);
   store.set('nightglass_finished_' + n, Date.now());
@@ -3410,7 +3410,7 @@ const Pause = {
       { text: Voice.enabled ? 'Spoken dialogue: on' : 'Spoken dialogue: off', act: () => Voice.toggle() },
       { text: 'Restart this scene', act: () => { G.paused = false; restartScene(); } },
       { text: 'Quit to title', act: () => { G.paused = false; Title.show(); } },
-      EMBEDDED && { text: 'Exit to FlipPilot', act: () => { G.paused = false; save(); exitToApp(); } },
+      EMBEDDED && { text: 'Exit to Folklens', act: () => { G.paused = false; save(); exitToApp(); } },
     ].filter(Boolean);
   },
   rows() { const lh = G.touch ? 84 : 76; return this.items().map((it, i) => ({ ...it, x: W / 2 - 330, y: 396 + i * lh, w: 660, h: lh - 8 })); },
@@ -6457,7 +6457,7 @@ const Title = {
   items() {
     const list = [{ text: 'New Mission', act: () => newGame() }];
     if (hasSave()) list.unshift({ text: 'Continue Mission', act: () => loadGame() });
-    if (EMBEDDED) list.push({ text: 'Exit to FlipPilot', act: () => exitToApp() });
+    if (EMBEDDED) list.push({ text: 'Exit to Folklens', act: () => exitToApp() });
     else list.push({ text: document.fullscreenElement ? 'Exit Full Screen' : 'Play Full Screen', act: () => toggleFullscreen() });
     return list.map((it, i) => ({ ...it, x: 120, y: 670 + i * fontPx(72), w: 620, h: fontPx(62) }));
   },

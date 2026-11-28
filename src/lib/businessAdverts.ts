@@ -28,6 +28,6 @@ export type BusinessAdvert = {
   cta?: "website" | "call" | "directions";
   /** Boot Fairs only: the big banner rather than a small card. */
   featured?: boolean;
-  /** Set on FlipPilot's own promos (see houseAdverts): drawn in the app and opens our own link. */
+  /** Set on Folklens' own promos (see houseAdverts): drawn in the app and opens our own link. */
   house?: "dealers" | "advertise";
 };

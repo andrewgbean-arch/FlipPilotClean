@@ -44,7 +44,7 @@ export default function WelcomeScreen() {
   const points = [
     ["Prices are estimates.", "They come from public listings and an AI's best guess. They are guidance, not a valuation or advice."],
     ["Photos are analysed by AI.", "When you scan with a photo, it is sent to an AI service (OpenAI) to work out what the item is."],
-    ["The marketplace is people dealing directly.", "FlipPilot doesn't handle payments or check items. Meet in public and never pay in advance."],
+    ["The marketplace is people dealing directly.", "Folklens doesn't handle payments or check items. Meet in public and never pay in advance."],
   ];
 
   return (
@@ -57,7 +57,7 @@ export default function WelcomeScreen() {
       >
         <Text style={[styles.title, { color: theme.gold }]}>Before you start</Text>
         <Text style={[styles.lead, { color: theme.text }]}>
-          FlipPilot helps you price, buy and sell second-hand items. Three things worth knowing:
+          Folklens helps you price, buy and sell second-hand items. Three things worth knowing:
         </Text>
 
         {points.map(([head, body]) => (
@@ -81,7 +81,7 @@ export default function WelcomeScreen() {
 
         {underAge && (
           <Text style={[styles.underAge, { color: theme.danger }]}>
-            FlipPilot is for adults, so you can't use it yet. Please close the app.
+            Folklens is for adults, so you can't use it yet. Please close the app.
           </Text>
         )}
 

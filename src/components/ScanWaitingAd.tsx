@@ -278,7 +278,7 @@ export default function ScanWaitingAd() {
 
   // The two this phone saw longest ago, so every scan brings a fresh pair until
   // everyone booked has had a turn. The two panels are always different sponsors.
-  // Any place nobody has bought is filled with FlipPilot's own promos, after the paying advertisers.
+  // Any place nobody has bought is filled with Folklens' own promos, after the paying advertisers.
   // The pair is fixed the first time it is worked out. Otherwise a late refresh of the adverts
   // (or these two being marked as just shown) would re-sort them and swap the pair mid-wait.
   if (!choice.current.panelIds) {

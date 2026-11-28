@@ -13,7 +13,7 @@ import { ebayApiBase } from "./ebaySellAuth";
       missing rather than guessed at.
    2. The seller needs at least one inventory location on their eBay
       account (their registered address/warehouse).
-   3. eBay wants publicly-reachable image URLs. FlipPilot's own listing
+   3. eBay wants publicly-reachable image URLs. Folklens' own listing
       photos are local file URIs on the seller's phone, not hosted
       anywhere public, so images are NOT sent yet - this is a text-only
       export until there's somewhere public to host them from. Some
@@ -111,14 +111,14 @@ export async function exportListingToEbay(
       ok: false,
       error: "no-business-policies",
       message:
-        "Your eBay account needs at least one payment, return and postage policy set up before FlipPilot can list for you. Set these up in eBay's Seller Hub, then try again.",
+        "Your eBay account needs at least one payment, return and postage policy set up before Folklens can list for you. Set these up in eBay's Seller Hub, then try again.",
     };
   }
   if (!policies.merchantLocationKey) {
     return {
       ok: false,
       error: "no-location",
-      message: "Your eBay account needs at least one registered location before FlipPilot can list for you.",
+      message: "Your eBay account needs at least one registered location before Folklens can list for you.",
     };
   }
   if (!categoryId) {

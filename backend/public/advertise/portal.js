@@ -1,4 +1,4 @@
-// FlipPilot advertising portal. Plain JavaScript, no outside scripts: talks only to this server.
+// Folklens advertising portal. Plain JavaScript, no outside scripts: talks only to this server.
 // Screens by address: #/ (welcome), #/sign-in, #/business, #/adverts, #/new, #/advert/<id>, #/edit/<id>
 
 import { esc, previewFeed, PREVIEW } from "./previews.js";
@@ -34,7 +34,7 @@ async function api(method, path, body) {
   try {
     res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   } catch {
-    return { ok: false, status: 0, data: { error: "We couldn't reach FlipPilot. Check your connection and try again." } };
+    return { ok: false, status: 0, data: { error: "We couldn't reach Folklens. Check your connection and try again." } };
   }
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && t) {
@@ -142,9 +142,9 @@ async function screenWelcome() {
   <div class="stack-lg">
     <section class="hero">
       <div class="stack">
-        <span class="label">Advertise in the FlipPilot app</span>
+        <span class="label">Advertise in the Folklens app</span>
         <h1>Put your business in front of local buyers and sellers.</h1>
-        <p class="lede">FlipPilot is a UK app for reselling and second-hand buying. Your advert appears in the moments people already use it, clearly marked as sponsored, to people near you. Add your logo and photos, see exactly how it looks, and go live once we've checked it.</p>
+        <p class="lede">Folklens is a UK app for reselling and second-hand buying. Your advert appears in the moments people already use it, clearly marked as sponsored, to people near you. Add your logo and photos, see exactly how it looks, and go live once we've checked it.</p>
         <div class="offer"><span style="font-size:1.4rem">★</span><div><b>Your first 2 months for the price of 1.</b><div class="small muted">Half price each month for your first two months. And if your first month is quieter than you hoped, ask and we'll add a month free. Prices below cover people within 10, 25 or 50 miles of you. No VAT is added.</div></div></div>
         <div class="row"><a class="btn primary" href="#/sign-in">Start advertising</a><button class="btn" type="button" id="howBtn">How it works</button></div>
       </div>
@@ -181,7 +181,7 @@ async function screenSignIn() {
   if (token()) { await loadMe(); if (state.me) return go(state.me.profile ? "#/adverts" : "#/business"); }
   app.innerHTML = `
   <div class="signin stack-lg" style="margin:0 auto">
-    <div class="stack"><h1 style="font-size:2rem">Sign in</h1><p class="muted">We'll email you a code. No password to remember. Use the same email as your FlipPilot app, if you have one.</p></div>
+    <div class="stack"><h1 style="font-size:2rem">Sign in</h1><p class="muted">We'll email you a code. No password to remember. Use the same email as your Folklens app, if you have one.</p></div>
     <form id="emailForm" class="card stack" novalidate>
       <label class="field"><span>Your email</span><input id="email" type="email" autocomplete="email" required></label>
       <p class="error" id="emailErr" role="alert"></p>

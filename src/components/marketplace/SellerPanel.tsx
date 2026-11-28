@@ -19,7 +19,7 @@ type SellerProfile = {
   id: string;
   displayName: string | null;
   /**
-   * A business. "dealer-os": a dealership listing through FlipPilot Dealer OS, which approves each dealership before it can
+   * A business. "dealer-os": a dealership listing through Folklens Dealer OS, which approves each dealership before it can
    * list. "app": a dealer who signed up here and gave a business name (not checked).
    */
   trade?: boolean;
@@ -124,7 +124,7 @@ export default function SellerPanel({
       {profile.trade ? (
         // A business, and it says so: buyers have different rights buying from one. Said in words that only claim what is true.
         <Text style={{ color: theme.goldDeep, fontSize: 12, fontWeight: "700", marginTop: 2 }}>
-          {profile.tradeVia === "dealer-os" ? "Trade seller · lists through FlipPilot Dealer OS" : "Trade seller · business name given by the seller"}
+          {profile.tradeVia === "dealer-os" ? "Trade seller · lists through Folklens Dealer OS" : "Trade seller · business name given by the seller"}
         </Text>
       ) : (
         profile.displayName != null && (
@@ -141,7 +141,7 @@ export default function SellerPanel({
 
       <View style={{ marginTop: 10, gap: 4 }}>
         <Text style={{ color: theme.text, fontSize: 14 }}>
-          On FlipPilot since {joinedLabel(profile.joinedAt)}
+          On Folklens since {joinedLabel(profile.joinedAt)}
         </Text>
         <Text style={{ color: theme.text, fontSize: 14 }}>
           {profile.itemsSold} {profile.itemsSold === 1 ? "item" : "items"} sold

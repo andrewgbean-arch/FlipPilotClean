@@ -375,7 +375,7 @@ export default function ScanScreen() {
     Linking.openSettings().catch(() =>
       Alert.alert(
         "Couldn't open Settings",
-        "Open your phone's Settings, find FlipPilot and allow Camera access."
+        "Open your phone's Settings, find Folklens and allow Camera access."
       )
     );
   };
@@ -585,8 +585,8 @@ export default function ScanScreen() {
         </Text>
         <Text style={[{ color: theme.muted, fontSize: 14, textAlign: "center", marginTop: 8 }, stableWeight]}>
           {canAskAgain
-            ? "FlipPilot uses your camera to scan barcodes and identify items for flipping."
-            : "Camera access is turned off for FlipPilot. Turn it on in Settings to scan barcodes and identify items for flipping."}
+            ? "Folklens uses your camera to scan barcodes and identify items for flipping."
+            : "Camera access is turned off for Folklens. Turn it on in Settings to scan barcodes and identify items for flipping."}
         </Text>
 
         <Pressable

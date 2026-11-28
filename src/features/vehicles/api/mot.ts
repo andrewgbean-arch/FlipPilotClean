@@ -100,7 +100,7 @@ export async function fetchMOT(reg: string): Promise<MotLookup> {
       data: null,
       error: controller.signal.aborted
         ? "The lookup took too long. Check your connection and try again."
-        : "Couldn't reach the FlipPilot server. Check your connection and try again.",
+        : "Couldn't reach the Folklens server. Check your connection and try again.",
     };
   } finally {
     clearTimeout(timer);

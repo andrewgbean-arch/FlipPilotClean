@@ -31,7 +31,7 @@ const SECTIONS: Section[] = [
     steps: [
       "Open the Scan tab and point your camera at a barcode, or tap \"Scan photo\" to identify anything without one.",
       "Know what it is? Type the make and model number into the box above the buttons (for example Sony WH-1000XM4) and tap Go. It counts as one scan.",
-      "The result opens in about a second with what FlipPilot thinks it is, while it checks prices in the background.",
+      "The result opens in about a second with what Folklens thinks it is, while it checks prices in the background.",
       "\"Checking prices…\" turns into a full price guide — what it's worth new, and what to pay and charge for a used one.",
     ],
   },
@@ -41,7 +41,7 @@ const SECTIONS: Section[] = [
     steps: [
       "AI guesses can be too vague to price well (\"White Bluetooth Speaker\" instead of the actual model).",
       "On the results screen, tap the pencil next to the item's name to type in a better one.",
-      "FlipPilot re-checks the price straight away with the corrected name.",
+      "Folklens re-checks the price straight away with the corrected name.",
     ],
   },
   {
@@ -135,7 +135,7 @@ export default function HelpScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
       >
         <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">
-          How to use FlipPilot
+          How to use Folklens
         </Text>
         <Text style={[styles.subtitle, { color: theme.muted }]}>
           A quick guide to scanning, pricing and selling

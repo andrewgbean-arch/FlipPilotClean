@@ -13,7 +13,7 @@ import { verifyCar } from "../utils/carListing";
 import { normaliseRegistration } from "../utils/dvla";
 
 /**
- * How FlipPilot Dealer OS lists a dealership's cars here and answers the people
+ * How Folklens Dealer OS lists a dealership's cars here and answers the people
  * who write about them. Every route needs the bridge key (middleware/bridgeAuth.ts)
  * and only ever touches listings owned by the dealership named in the path.
  *

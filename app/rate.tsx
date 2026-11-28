@@ -277,7 +277,7 @@ export default function RateScreen() {
             <Text style={[styles.thanksTitle, { color: theme.text }]}>Thank you</Text>
 
             <Text style={[styles.thanksBody, { color: theme.muted }, stableWeight]}>
-              Your rating helps us improve FlipPilot.
+              Your rating helps us improve Folklens.
             </Text>
           </Animated.View>
         </View>

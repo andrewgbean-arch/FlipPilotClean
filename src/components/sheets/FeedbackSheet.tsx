@@ -90,7 +90,7 @@ const FeedbackSheet: React.FC<FeedbackSheetProps> = ({
           Feedback and ideas
         </Text>
         <Text style={[styles.subtitle, { color: theme.muted }]}>
-          Tell us what would make FlipPilot better.
+          Tell us what would make Folklens better.
         </Text>
 
         {/* Input */}

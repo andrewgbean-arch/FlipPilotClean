@@ -564,7 +564,7 @@ export default function registerAdvertiserPortalRoutes(app: Express) {
     res.json({ ok: true, mode: "card", url: session.url });
   }));
 
-  // Paid by invoice and still running: ask for next month's invoice. FlipPilot sends it and marks it
+  // Paid by invoice and still running: ask for next month's invoice. Folklens sends it and marks it
   // paid on the admin page, which extends the paid-up date by a month.
   app.post("/advertiser/adverts/:id/renew-invoice", ...portal, (req: Request, res: Response) => {
     const all = loadAdverts();

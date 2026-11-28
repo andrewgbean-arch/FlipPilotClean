@@ -1,4 +1,4 @@
-// A read-only check of a running FlipPilot backend: is it set up the way production should be?
+// A read-only check of a running Folklens backend: is it set up the way production should be?
 //
 //   node scripts/smoke.mjs https://your-backend.example.com [ADMIN_TOKEN]
 //

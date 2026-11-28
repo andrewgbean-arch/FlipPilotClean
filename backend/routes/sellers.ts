@@ -51,7 +51,7 @@ export type Seller = {
    */
   tradeSeller?: TradeSeller;
   /**
-   * A dealership listing through FlipPilot Dealer OS (the web app that runs a dealership). Set only by the bridge
+   * A dealership listing through Folklens Dealer OS (the web app that runs a dealership). Set only by the bridge
    * (routes/bridge.ts), never by a phone. Not the same as tradeSeller above: that is a dealer who signed up in this app.
    */
   trade?: boolean;
@@ -314,7 +314,7 @@ export default function registerSellersRoute(app: Express) {
         author: "system",
         kind: "review-request",
         message:
-          "This has been marked as sold to you. FlipPilot is a new community, so please find the time to leave the seller a review. It really helps the next person.",
+          "This has been marked as sold to you. Folklens is a new community, so please find the time to leave the seller a review. It really helps the next person.",
         deviceId: null,
         threadId: buyerThread,
         timestamp: new Date().toISOString(),

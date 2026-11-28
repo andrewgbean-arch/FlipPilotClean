@@ -1,22 +1,22 @@
-// Testing builds (eas.json "development", APP_VARIANT=development) are a separate app, "FlipPilot Dev",
-// with their own id and link scheme, so they install beside the real FlipPilot instead of replacing it.
+// Testing builds (eas.json "development", APP_VARIANT=development) are a separate app, "Folklens Dev",
+// with their own id and link scheme, so they install beside the real Folklens instead of replacing it.
 const DEV = process.env.APP_VARIANT === "development";
 
 export default {
   expo: {
-    name: DEV ? "FlipPilot Dev" : "FlipPilot UK",
+    name: DEV ? "Folklens Dev" : "Folklens",
     slug: "flippilot-new",
     version: "1.0.0",
     orientation: "portrait",
     icon: "./assets/images/app-icon.png",
-    scheme: DEV ? "flippilotdev" : "flippilotnew",
+    scheme: DEV ? "folklensdev" : "folklens",
     // The app is dark-only for now, so keep system UI (keyboard, alerts) dark to match.
     userInterfaceStyle: "dark",
     assetBundlePatterns: ["**/*"],
     ios: {
       icon: "./assets/images/app-icon.png",
       // Permanent once the app is published. Keep in step with android.package.
-      bundleIdentifier: DEV ? "com.flippilot.app.dev" : "com.flippilot.app"
+      bundleIdentifier: DEV ? "uk.co.folklens.app.dev" : "uk.co.folklens.app"
     },
     android: {
       adaptiveIcon: {
@@ -26,8 +26,8 @@ export default {
         monochromeImage: "./assets/images/android-icon-monochrome.png"
       },
       predictiveBackGestureEnabled: false,
-      package: DEV ? "com.flippilot.app.dev" : "com.flippilot.app",
-      // Permissions the app's libraries or the Expo template add by default but FlipPilot never uses. Leaving them in makes
+      package: DEV ? "uk.co.folklens.app.dev" : "uk.co.folklens.app",
+      // Permissions the app's libraries or the Expo template add by default but Folklens never uses. Leaving them in makes
       // the Play listing ask for things it should not, and the foreground-service ones force a separate Play declaration.
       // Not in the development build, whose tooling needs the overlay. `npm run check:android` guards this list.
       blockedPermissions: DEV
@@ -77,7 +77,7 @@ export default {
       [
         "expo-camera",
         {
-          cameraPermission: "FlipPilot uses the camera to scan barcodes and photograph items you want to value.",
+          cameraPermission: "Folklens uses the camera to scan barcodes and photograph items you want to value.",
           microphonePermission: false,
           recordAudioAndroid: false
         }
@@ -85,15 +85,15 @@ export default {
       [
         "expo-image-picker",
         {
-          photosPermission: "FlipPilot uses your photos so you can add pictures to your flips and listings.",
-          cameraPermission: "FlipPilot uses the camera so you can take pictures for your flips and listings.",
+          photosPermission: "Folklens uses your photos so you can add pictures to your flips and listings.",
+          cameraPermission: "Folklens uses the camera so you can take pictures for your flips and listings.",
           microphonePermission: false
         }
       ],
       [
         "expo-location",
         {
-          locationWhenInUsePermission: "FlipPilot uses your location to show the weather near you for boot fair trips."
+          locationWhenInUsePermission: "Folklens uses your location to show the weather near you for boot fair trips."
         }
       ]
     ],

@@ -4,7 +4,7 @@ import { BASE_URL } from "./api";
 import { getDeviceId } from "./deviceId";
 
 /* --------------------------------------------------
-   Exporting a FlipPilot listing to the seller's own eBay account.
+   Exporting a Folklens listing to the seller's own eBay account.
    The actual OAuth + listing creation happens on the backend
    (backend/ebay/*, backend/routes/ebayExport.ts) - this just drives the
    "sign in with eBay" browser step and calls the export endpoint.

@@ -133,12 +133,12 @@ export default function TradeSellerScreen() {
       ) : null}
 
       <Text style={[styles.small, { color: theme.muted }]}>
-        {"FlipPilot doesn't check your trading name, so use your real one. Buyers have different rights when they buy from a business, and a plain name helps them trust you."}
+        {"Folklens doesn't check your trading name, so use your real one. Buyers have different rights when they buy from a business, and a plain name helps them trust you."}
       </Text>
 
       <Pressable onPress={() => openPartnerLink("dealers")} accessibilityRole="button" hitSlop={8} style={styles.link}>
         <Text style={{ color: theme.gold, fontWeight: "600", textAlign: "center" }}>
-          Run a bigger business? FlipPilot Dealer OS does your stock, leads, books and staff too
+          Run a bigger business? Folklens Dealer OS does your stock, leads, books and staff too
         </Text>
       </Pressable>
     </KeyboardAwareScrollView>

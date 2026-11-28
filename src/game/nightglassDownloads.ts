@@ -7,7 +7,7 @@ import { API_CONFIGURED, BASE_URL } from "@/utils/api";
 import type { Chapter } from "./nightglass";
 
 /**
- * Downloaded Nightglass chapters. Every chapter after the first is fetched from the FlipPilot server
+ * Downloaded Nightglass chapters. Every chapter after the first is fetched from the Folklens server
  * when the player asks for it and kept in the app's documents folder, so it plays offline from then on
  * and the app itself stays small. The player can delete a chapter to free the space and download it
  * again later.

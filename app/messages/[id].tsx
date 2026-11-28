@@ -34,7 +34,7 @@ type ChatMessage = {
   sender: string;
   message: string;
   timestamp: string;
-  // Set on FlipPilot's own "please leave a review" note to the buyer.
+  // Set on Folklens' own "please leave a review" note to the buyer.
   kind?: "review-request";
 };
 
@@ -162,7 +162,7 @@ export default function MessagesScreen() {
 
   const inInbox = role === "seller" && !activeThread;
 
-  // Once the seller has marked it sold to this buyer, FlipPilot leaves a note in
+  // Once the seller has marked it sold to this buyer, Folklens leaves a note in
   // the chat asking for a review. Ask the server whether this person may still
   // leave one, so the button only shows when it will work.
   const hasReviewRequest = role === "buyer" && messages.some((m) => m.kind === "review-request");

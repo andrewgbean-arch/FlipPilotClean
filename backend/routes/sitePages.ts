@@ -6,7 +6,7 @@ import { MONTHLY_FREE_LIMIT } from "../middleware/freeScanLimit";
 import { PRO_DAILY_SCANS } from "../utils/proAllowance";
 
 /**
- * FlipPilot's public website (flippilot.co.uk), served by this same server:
+ * Folklens' public website (flippilot.co.uk), served by this same server:
  *
  *   /                 the home page (to a browser; anything else asking for / still gets the health check)
  *   /privacy          the Privacy Policy

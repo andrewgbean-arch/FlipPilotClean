@@ -8,7 +8,7 @@ import { useTheme } from "@/styles/ThemeContext";
 import { openPartnerLink } from "@/utils/partnerLinks";
 
 /**
- * FlipPilot's own promos (Dealer OS, and "Advertise here"), drawn in the app so
+ * Folklens' own promos (Dealer OS, and "Advertise here"), drawn in the app so
  * they need no picture from anywhere. Two sizes: a compact card for the
  * marketplace feed and a panel for the scan wait.
  *
@@ -47,7 +47,7 @@ function Pill() {
   const theme = useTheme();
   return (
     <View style={[styles.pill, { backgroundColor: theme.goldDeep }]}>
-      <Text style={[styles.pillText, { color: theme.black }]}>FLIPPILOT</Text>
+      <Text style={[styles.pillText, { color: theme.black }]}>FOLKLENS</Text>
     </View>
   );
 }
@@ -57,7 +57,7 @@ function Button({ kind }: { kind: "dealers" | "advertise" }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={kind === "dealers" ? "Find out more about FlipPilot Dealer OS" : "Advertise your business here"}
+      accessibilityLabel={kind === "dealers" ? "Find out more about Folklens Dealer OS" : "Advertise your business here"}
       hitSlop={8}
       onPress={() => openPartnerLink(kind)}
       style={({ pressed }) => [styles.button, { backgroundColor: theme.goldDeep }, pressed && styles.pressed]}

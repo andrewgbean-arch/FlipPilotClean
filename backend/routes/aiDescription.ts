@@ -11,7 +11,7 @@ export default function registerAIDescriptionRoute(app: Express) {
     const text = `
 This ${vehicle.year} ${vehicle.make} ${vehicle.model} comes in a clean ${vehicle.colour} finish and runs on ${vehicle.fuelType}. Powered by a ${vehicle.engineSize}cc engine, it offers reliable performance and smooth driving.
 
-It has a current FlipPilot Score of ${score}/100, reflecting strong condition and good maintenance history. The latest MOT shows a mileage of ${vehicle.mileage ?? "N/A"} with ${
+It has a current Folklens Score of ${score}/100, reflecting strong condition and good maintenance history. The latest MOT shows a mileage of ${vehicle.mileage ?? "N/A"} with ${
       vehicle.failures?.length ? "some advisories noted" : "no major issues reported"
     }.
 

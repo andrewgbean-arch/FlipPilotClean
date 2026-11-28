@@ -1,4 +1,4 @@
-# FlipPilot OS Component Reorganisation Script (Safe Version)
+# Folklens OS Component Reorganisation Script (Safe Version)
 # Run from project root: powershell -ExecutionPolicy Bypass -File move-components.ps1
 
 $root = "src/components"
@@ -109,4 +109,4 @@ Move-Safe "ValuationEngine.tsx" "analytics"
 # NAVIGATION
 Move-Safe "CustomTabBar.tsx" "navigation"
 
-Write-Host "`n🎉 FlipPilot OS component structure updated successfully!"
+Write-Host "`n🎉 Folklens OS component structure updated successfully!"

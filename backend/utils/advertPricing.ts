@@ -13,7 +13,7 @@ import type { Placement } from "./advertStore";
  *
  * Launch offer: half price for the first 2 months (ADVERT_LAUNCH_HALF_PRICE=off stops it for new
  * bookings). Local adverts reach people within 10, 25 or 50 miles of the business; nationwide is
- * quoted by a person, so it is never sold here. No VAT is added: FlipPilot isn't VAT registered.
+ * quoted by a person, so it is never sold here. No VAT is added: Folklens isn't VAT registered.
  * Boot fairs adverts are booked by hand, not sold here.
  */
 

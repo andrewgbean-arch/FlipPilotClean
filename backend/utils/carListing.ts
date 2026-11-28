@@ -137,7 +137,7 @@ export async function verifyCar(
     return (status === "available" || status === "reserved") && l.dvlaCheck?.registration === registration;
   });
   if (taken) {
-    return refuse(409, "registration-in-use", "A car with that registration is already for sale on FlipPilot. If it's yours and someone else has listed it, please contact us.");
+    return refuse(409, "registration-in-use", "A car with that registration is already for sale on Folklens. If it's yours and someone else has listed it, please contact us.");
   }
 
   // Mileage only goes up. If the seller's number is below what the MOT tester recorded, it is a typo or a

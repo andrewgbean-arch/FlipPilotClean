@@ -26,6 +26,6 @@ export async function claimCredits(): Promise<{ ok: true; granted: number; credi
     if (json?.ok) return { ok: true, granted: Number(json.granted) || 0, credits: Number(json.credits) || 0 };
     return { ok: false, message: json?.message ?? "We couldn't check your purchases just now." };
   } catch {
-    return { ok: false, message: "Couldn't reach FlipPilot. Check your connection and try again." };
+    return { ok: false, message: "Couldn't reach Folklens. Check your connection and try again." };
   }
 }

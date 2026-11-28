@@ -61,7 +61,7 @@ const QUICK_ACCESS: Item[] = [
   { title: "Bootfairs & Events", desc: "Fairs, fêtes, markets & sales", href: "/bootfairs", Icon: Tent },
   { title: "MOT Checker", desc: "Look up any UK vehicle", href: "/vehicles/mot-lookup", Icon: ClipboardText },
   { title: "Marketplace", desc: "Buy, sell and message locally", href: "/marketplace", Icon: Storefront },
-  { title: "How to use FlipPilot", desc: "A quick guide to get you flipping", href: "/help", Icon: BookOpen },
+  { title: "How to use Folklens", desc: "A quick guide to get you flipping", href: "/help", Icon: BookOpen },
 ].map(({ href, ...rest }) => ({ ...rest, action: { href: href as Href } }));
 
 // Two tiles to a row.
@@ -126,7 +126,7 @@ const SECTIONS: Section[] = [
     title: "For businesses",
     items: [
       { title: "Advertise your business", desc: "Put your business in front of local buyers and sellers", Icon: Megaphone, action: { partner: "advertise" }, keywords: "advert sponsor promote" },
-      { title: "Car dealers", desc: "Stock and listings with FlipPilot Dealer OS", Icon: Buildings, action: { partner: "dealers" }, keywords: "dealer trade garage" },
+      { title: "Car dealers", desc: "Stock and listings with Folklens Dealer OS", Icon: Buildings, action: { partner: "dealers" }, keywords: "dealer trade garage" },
     ],
   },
 ];

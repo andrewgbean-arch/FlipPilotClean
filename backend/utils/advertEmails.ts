@@ -4,7 +4,7 @@ import { sendEmail } from "./mailer";
 
 /**
  * The emails the advertising portal sends. Each one says the same thing the portal shows on
- * screen, so nothing depends on an email arriving. FlipPilot itself is told about new adverts and
+ * screen, so nothing depends on an email arriving. Folklens itself is told about new adverts and
  * invoice requests at ADVERTS_NOTIFY_EMAIL (or EMAIL_REPLY_TO).
  */
 
@@ -28,7 +28,7 @@ function priceLine(ad: Advert): string {
     : `${pounds(b.monthlyPence)} a month`;
 }
 
-const sign = "\n\nThanks,\nFlipPilot";
+const sign = "\n\nThanks,\nFolklens";
 
 const ukDate = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "the end of the month";
@@ -63,10 +63,10 @@ export const advertEmails = {
   },
 
   async live(ad: Advert, to: string) {
-    await send(to, `Your advert "${ad.title}" is booked`, `Payment received: thank you. Your advert "${ad.title}" shows in the FlipPilot app (${places(ad)}) from ${new Date(ad.startsAt).toLocaleDateString("en-GB")}. It renews monthly until you cancel, and you can see how it's doing, by day, in your portal: ${portalUrl()}`);
+    await send(to, `Your advert "${ad.title}" is booked`, `Payment received: thank you. Your advert "${ad.title}" shows in the Folklens app (${places(ad)}) from ${new Date(ad.startsAt).toLocaleDateString("en-GB")}. It renews monthly until you cancel, and you can see how it's doing, by day, in your portal: ${portalUrl()}`);
   },
 
-  /** Paid by invoice and ending within a week: offer the next invoice, and tell FlipPilot to send it. */
+  /** Paid by invoice and ending within a week: offer the next invoice, and tell Folklens to send it. */
   async renewalDue(ad: Advert, to: string) {
     const ends = ukDate(ad.booking?.paidThrough);
     await send(

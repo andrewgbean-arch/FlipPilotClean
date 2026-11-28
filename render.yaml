@@ -1,4 +1,4 @@
-# Render Blueprint for the FlipPilot backend.
+# Render Blueprint for the Folklens backend.
 #
 # New > Blueprint on Render, pick this repo, and Render builds the service, the persistent disk and the
 # secrets below. Secrets marked `generateValue` are made by Render (read them later on the service's
@@ -54,7 +54,7 @@ services:
         sync: false
       - key: EBAY_CLIENT_SECRET
         sync: false
-      # From Resend. EMAIL_FROM like: FlipPilot <sign-in@your-domain.com>
+      # From Resend. EMAIL_FROM like: Folklens <sign-in@your-domain.com>
       - key: RESEND_API_KEY
         sync: false
       - key: EMAIL_FROM

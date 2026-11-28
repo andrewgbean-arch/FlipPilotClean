@@ -239,7 +239,7 @@ export default function MarketplaceHub() {
             </TouchableOpacity>
           ))}
 
-        {/* FLIPPILOT'S OWN: dealers, and businesses that want to advertise */}
+        {/* FOLKLENS'S OWN: dealers, and businesses that want to advertise */}
         <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
           <PartnerLinks />
         </View>

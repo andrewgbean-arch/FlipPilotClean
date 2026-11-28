@@ -21,7 +21,7 @@ export function RouteErrorScreen({ error, retry }: ErrorBoundaryProps) {
 
       <Text style={styles.title}>Something went wrong</Text>
       <Text style={[styles.body, stableWeight]}>
-        FlipPilot hit an unexpected problem on this screen. Try again, or head back to the home tab.
+        Folklens hit an unexpected problem on this screen. Try again, or head back to the home tab.
       </Text>
 
       {__DEV__ ? (

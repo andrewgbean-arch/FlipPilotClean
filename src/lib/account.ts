@@ -113,7 +113,7 @@ async function post(path: string, body: unknown, token?: string) {
   return { status: res.status, json };
 }
 
-const NETWORK_MESSAGE = "Couldn't reach FlipPilot. Check your connection and try again.";
+const NETWORK_MESSAGE = "Couldn't reach Folklens. Check your connection and try again.";
 
 export async function requestCode(email: string): Promise<{ ok: true } | { ok: false; message: string }> {
   try {

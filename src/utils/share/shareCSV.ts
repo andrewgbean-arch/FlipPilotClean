@@ -23,6 +23,6 @@ export async function shareCSV(flip: ShareFlipBase) {
 
   await Share.share({
     message: csv,
-    title: "FlipPilot CSV Export",
+    title: "Folklens CSV Export",
   });
 }

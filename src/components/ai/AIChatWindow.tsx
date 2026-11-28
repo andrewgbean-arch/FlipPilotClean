@@ -133,7 +133,7 @@ export default function AIChatWindow({
           ]}
           value={input}
           onChangeText={setInput}
-          placeholder="Ask FlipPilot AI..."
+          placeholder="Ask Folklens AI..."
           placeholderTextColor={theme.muted}
         />
 

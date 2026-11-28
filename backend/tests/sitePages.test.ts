@@ -27,7 +27,7 @@ const PAGES = [
   { path: "/", file: "index.html", h1: "Buy and sell second-hand with your eyes open." },
   { path: "/privacy", file: "privacy.html", h1: "Privacy Policy" },
   { path: "/terms", file: "terms.html", h1: "Terms of Use" },
-  { path: "/delete-account", file: "delete-account.html", h1: "Delete your FlipPilot account" },
+  { path: "/delete-account", file: "delete-account.html", h1: "Delete your Folklens account" },
 ];
 
 let server: http.Server;
@@ -45,7 +45,7 @@ before(async () => {
   registerAdvertisePages(app);
   registerSitePages(app);
   app.get("/", (_req, res) => {
-    res.status(200).json({ ok: true, message: "FlipPilot backend running" });
+    res.status(200).json({ ok: true, message: "Folklens backend running" });
   });
   await new Promise<void>((ok) => {
     server = app.listen(0, "127.0.0.1", () => ok());
@@ -97,7 +97,7 @@ describe("each page", () => {
       assert.match(r.headers.get("content-type") ?? "", /^text\/html; charset=utf-8/i);
       assert.match(r.body, /<html lang="en-GB">/);
       assert.match(r.body, /<meta name="viewport"/);
-      assert.match(r.body, /<title>[^<]*FlipPilot[^<]*<\/title>/);
+      assert.match(r.body, /<title>[^<]*Folklens[^<]*<\/title>/);
       assert.equal((r.body.match(/<h1>/g) ?? []).length, 1);
       assert.ok(r.body.includes(`<h1>${p.h1}</h1>`), `${p.path} is missing its heading "${p.h1}"`);
       assert.doesNotMatch(r.body, /\{\{|\}\}/, "an unfilled {{token}}");
@@ -331,10 +331,10 @@ describe("the address / (the host's health check)", () => {
 /* ------------------------------ what the pages say ------------------------------ */
 
 describe("what the pages say matches the product", () => {
-  test("each legal page says who runs FlipPilot and how to reach them", async () => {
+  test("each legal page says who runs Folklens and how to reach them", async () => {
     for (const p of ["/privacy", "/terms", "/delete-account"]) {
       const t = await pageText(p);
-      says(t, "Andrew Bean, trading as FlipPilot", p);
+      says(t, "Andrew Bean, trading as Folklens", p);
       says(t, "support@flippilot.co.uk", p);
     }
   });
@@ -384,11 +384,11 @@ describe("what the pages say matches the product", () => {
     assert.ok(written > cleaned, "saveUpload must write the cleaned photo, after cleaning it, never the bytes as they came");
   });
 
-  test("the advertiser terms name who runs FlipPilot and link to the Privacy Policy", async () => {
+  test("the advertiser terms name who runs Folklens and link to the Privacy Policy", async () => {
     const r = await get("/advertise/terms");
     assert.equal(r.status, 200);
     assert.doesNotMatch(r.body, /\[business name/i);
-    says(r.body, "Andrew Bean, trading as FlipPilot", "/advertise/terms");
+    says(r.body, "Andrew Bean, trading as Folklens", "/advertise/terms");
     says(r.body, 'href="/privacy"', "/advertise/terms");
   });
 

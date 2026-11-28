@@ -121,7 +121,7 @@ function GoldFlashOverlayWrapper() {
 // A route with no title falls back to its file path in the header ("flip/[id]").
 // Screens declared below set their own; everything else gets a name from here.
 const SCREEN_TITLES: Record<string, string> = {
-  rate: "Rate FlipPilot",
+  rate: "Rate Folklens",
   help: "Help",
   game: "Boot Fair Dash",
   "game/index": "Boot Fair Dash",

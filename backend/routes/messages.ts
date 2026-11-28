@@ -37,7 +37,7 @@ export function threadIdFor(listingId: string | number, buyerDeviceId: string): 
 }
 
 type StoredMessage = {
-  // "system" is FlipPilot itself, for example asking the buyer for a review once
+  // "system" is Folklens itself, for example asking the buyer for a review once
   // the seller has marked the item sold to them. Nobody can post as it.
   author: "buyer" | "seller" | "system";
   message: string;
@@ -51,7 +51,7 @@ type StoredMessage = {
 function view(m: StoredMessage, role: "buyer" | "seller") {
   return {
     from: m.author === "system" ? "them" : m.author === role ? "me" : "them",
-    sender: m.author === "system" ? "FlipPilot" : m.author === "seller" ? "Seller" : "Buyer",
+    sender: m.author === "system" ? "Folklens" : m.author === "seller" ? "Seller" : "Buyer",
     message: m.message,
     timestamp: m.timestamp,
     ...(m.kind ? { kind: m.kind } : {}),
@@ -193,7 +193,7 @@ export default function registerMessagesRoute(app: Express) {
         return {
           threadId,
           lastMessage: last.message.slice(0, 120),
-          // FlipPilot's own notes are not the buyer speaking, so not "them".
+          // Folklens' own notes are not the buyer speaking, so not "them".
           lastFrom: last.author === "buyer" ? "them" : "me",
           lastAt: last.timestamp,
           count: msgs.length,

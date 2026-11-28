@@ -562,7 +562,7 @@ export default function MyListings() {
                   marginBottom: 8,
                 }}
               >
-                <Text style={{ color: theme.text, fontWeight: "700" }}>Sold outside FlipPilot</Text>
+                <Text style={{ color: theme.text, fontWeight: "700" }}>Sold outside Folklens</Text>
                 <Text style={{ color: theme.muted, fontSize: 13, marginTop: 2 }}>
                   No review can be left for this one.
                 </Text>

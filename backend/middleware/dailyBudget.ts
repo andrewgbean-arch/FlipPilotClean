@@ -36,7 +36,7 @@ export function paidLookupBudget(req: Request, res: Response, next: NextFunction
     }
     return res.status(503).json({
       error: "busy",
-      message: "FlipPilot is very busy right now. Please try again a little later.",
+      message: "Folklens is very busy right now. Please try again a little later.",
     });
   }
 

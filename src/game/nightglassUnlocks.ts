@@ -7,7 +7,7 @@ import { API_CONFIGURED, BASE_URL } from "@/utils/api";
 import type { Chapter } from "./nightglass";
 
 /**
- * A player's place in the Nightglass season, kept by the server against their FlipPilot account
+ * A player's place in the Nightglass season, kept by the server against their Folklens account
  * (backend/utils/nightglassStore.ts). Chapter One is free. Each later chapter unlocks by itself four
  * weeks after the one before, counted from the day the player starts, or at once for credits.
  *
@@ -57,7 +57,7 @@ export async function unlockChapter(chapter: number): Promise<SeasonProgress> {
     });
     json = await res.json().catch(() => null);
   } catch {
-    throw new UnlockError("Couldn't reach FlipPilot. Check your connection and try again.");
+    throw new UnlockError("Couldn't reach Folklens. Check your connection and try again.");
   }
   const progress = json?.ok ? parse(json) : null;
   if (!progress) throw new UnlockError(json?.message ?? "Couldn't unlock the chapter. Please try again.", json?.error, json?.credits, json?.needed);

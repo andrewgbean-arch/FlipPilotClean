@@ -75,7 +75,7 @@ export default function SignInScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">
-        {step === "email" ? "Sign in to FlipPilot" : "Check your email"}
+        {step === "email" ? "Sign in to Folklens" : "Check your email"}
       </Text>
       <Text style={[styles.lead, { color: theme.muted }]}>
         {step === "email"

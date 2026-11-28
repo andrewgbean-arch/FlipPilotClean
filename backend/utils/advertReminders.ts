@@ -8,7 +8,7 @@ import { advertEmails } from "./advertEmails";
  * A card payer's advert renews by itself, so they hear nothing. The two that would otherwise just
  * stop without anyone noticing are:
  *   - "renew": paid by invoice and still running. The business is told when it ends and can ask
- *     for next month's invoice in one tap; FlipPilot is told to send it.
+ *     for next month's invoice in one tap; Folklens is told to send it.
  *   - "ending": cancelled, so it stops at the end of the month paid for. The business is told, in
  *     case they want to book again.
  *

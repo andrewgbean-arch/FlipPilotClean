@@ -874,7 +874,7 @@ export default function BootFairDash() {
         <View style={styles.card}>
           {phase === "title" && (
             <>
-              <Text style={styles.kicker}>FLIPPILOT PRESENTS</Text>
+              <Text style={styles.kicker}>FOLKLENS PRESENTS</Text>
               <Text style={styles.title}>LAMPY'S{"\n"}BOOT FAIR DASH</Text>
               <Text style={[styles.blurb, stableWeight]}>
                 Slide your thumb to move Lampy. Catch the shiny bargains and leave the grubby tat alone.
@@ -995,7 +995,7 @@ export default function BootFairDash() {
             </Pressable>
           )}
           <Pressable style={styles.leave} onPress={() => router.back()}>
-            <Text style={styles.leaveText}>Back to FlipPilot</Text>
+            <Text style={styles.leaveText}>Back to Folklens</Text>
           </Pressable>
         </View>
       )}

@@ -4,7 +4,7 @@
  *
  * Chapter One is bundled with the app (assets/games/nightglass/chapter1.html),
  * so a new player can start at once, offline. Later chapters are downloaded
- * from the FlipPilot server (backend/public/games/nightglass) when the player
+ * from the Folklens server (backend/public/games/nightglass) when the player
  * asks, kept on the phone, and play offline from then on; the player can
  * delete one and download it again (see nightglassDownloads.ts).
  *

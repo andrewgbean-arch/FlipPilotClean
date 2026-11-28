@@ -66,7 +66,7 @@ export default function registerEbayExportRoute(app: Express) {
   });
 
   /* -------------------------------------------------------
-     EXPORT a FlipPilot listing to the seller's own eBay account.
+     EXPORT a Folklens listing to the seller's own eBay account.
      sellingGate applies here too - exporting is still selling.
   ------------------------------------------------------- */
   app.post("/ebay/export/:listingId", rateLimit(10), sellingGate, async (req: Request, res: Response) => {

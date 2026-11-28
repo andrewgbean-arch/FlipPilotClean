@@ -11,7 +11,7 @@ import { useTheme } from "@/styles/ThemeContext";
  * "Save" on a paid advert: keeps the sponsor in Messages to look at later, so
  * nobody has to leave what they are doing (a scan, say) to check it out.
  * Pressing it again takes it back out. Only paid adverts with a website can be
- * saved; FlipPilot's own promos and adverts with nothing to visit have no button.
+ * saved; Folklens' own promos and adverts with nothing to visit have no button.
  */
 export default function SaveSponsorButton({ advert }: { advert: BusinessAdvert }) {
   const theme = useTheme();

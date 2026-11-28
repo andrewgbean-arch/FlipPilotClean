@@ -22,12 +22,12 @@ export function buildLoginEmail(from: string, email: string, code: string, reply
     to: [email],
     // A malformed value is left out rather than making Resend refuse the whole email (and nobody able to sign in).
     ...(replyTo && looksLikeAnEmail(replyTo) ? { reply_to: replyTo } : {}),
-    subject: `${code} is your FlipPilot sign-in code`,
+    subject: `${code} is your Folklens sign-in code`,
     text:
-      `Your FlipPilot sign-in code is ${code}\n\n` +
+      `Your Folklens sign-in code is ${code}\n\n` +
       `It works for 10 minutes. If you didn't ask for it, you can ignore this email: nobody can sign in without the code.`,
     html:
-      `<p>Your FlipPilot sign-in code is</p><p style="font-size:28px;font-weight:700;letter-spacing:4px">${code}</p>` +
+      `<p>Your Folklens sign-in code is</p><p style="font-size:28px;font-weight:700;letter-spacing:4px">${code}</p>` +
       `<p>It works for 10 minutes. If you didn't ask for it, you can ignore this email: nobody can sign in without the code.</p>`,
   };
 }

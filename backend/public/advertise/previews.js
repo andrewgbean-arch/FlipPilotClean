@@ -1,4 +1,4 @@
-// The advert previews, drawn like the FlipPilot app draws them. Shared by the portal and the admin page.
+// The advert previews, drawn like the Folklens app draws them. Shared by the portal and the admin page.
 
 export const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 

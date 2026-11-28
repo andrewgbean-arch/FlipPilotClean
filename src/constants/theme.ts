@@ -200,7 +200,7 @@ export const freeTheme: Theme = {
 export const proTheme: Theme = {
   mode: "pro",
 
-  // ⭐ FlipPilot Pro Neon Theme
+  // ⭐ Folklens Pro Neon Theme
   background: "#0A0F1F",
   text: "#FFFFFF",
   card: "#11182C",

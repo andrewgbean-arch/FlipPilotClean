@@ -27,7 +27,7 @@ type Tier = {
   included: IncludedItem[];
 };
 
-// How FlipPilot is paid for (owner's choice, 2026-10-22): free to use with an account (100 scans a month), and one Pro plan.
+// How Folklens is paid for (owner's choice, 2026-10-22): free to use with an account (100 scans a month), and one Pro plan.
 // The prices here are written out for the list; the button shows the store's own price once it has loaded, and a real purchase
 // always uses the matching store product.
 const TIERS: Tier[] = [
@@ -192,7 +192,7 @@ export default function UpgradeScreen() {
           Go Pro
         </Text>
         <Text style={[styles.subtitle, { color: theme.muted }]}>
-          FlipPilot is free: {FREE_SCANS_A_MONTH} scans a month with a free account. Scan a lot? Pro is unlimited.
+          Folklens is free: {FREE_SCANS_A_MONTH} scans a month with a free account. Scan a lot? Pro is unlimited.
         </Text>
 
         {/* OPTIONS */}

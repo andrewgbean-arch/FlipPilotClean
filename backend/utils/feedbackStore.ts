@@ -6,7 +6,7 @@ import { dataPath, writeJsonAtomic } from "../config/dataDir";
  * What people tell us through the app's Feedback box and star rating. Written by the person, about
  * the app; it can contain anything they choose to type, so it is treated as personal data: included
  * in "download my data", removed outright (not just anonymised) when they delete their data, and
- * dropped after the same period as other reports. Read by whoever runs FlipPilot at /admin/feedback,
+ * dropped after the same period as other reports. Read by whoever runs Folklens at /admin/feedback,
  * which never shows the device id.
  */
 
@@ -83,7 +83,7 @@ export function purgeFeedbackBefore(cutoff: Date): number {
   return items.length - kept.length;
 }
 
-/** For the person running FlipPilot: newest first, with no device id (only a short fingerprint to tell phones apart). */
+/** For the person running Folklens: newest first, with no device id (only a short fingerprint to tell phones apart). */
 export function feedbackReport(days: number, now = Date.now()) {
   const since = now - days * 24 * 3_600_000;
   const items = load()

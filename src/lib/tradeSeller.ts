@@ -34,6 +34,6 @@ export async function becomeTradeSeller(businessName: string): Promise<{ ok: tru
     if (json?.error === "sign-in-required") return { ok: false, message: "Please sign in with your email to carry on." };
     return { ok: false, message: typeof json?.message === "string" && json.message ? json.message : "We couldn't save that just now. Please try again." };
   } catch {
-    return { ok: false, message: "Couldn't reach FlipPilot. Check your connection and try again." };
+    return { ok: false, message: "Couldn't reach Folklens. Check your connection and try again." };
   }
 }
