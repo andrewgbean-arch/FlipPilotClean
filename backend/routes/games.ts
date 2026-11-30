@@ -27,10 +27,14 @@ function gamesDir(): string {
   return path.join(backendRoot, "public", "games", "nightglass");
 }
 
-/** NIGHTGLASS_GATE=on makes the server refuse a chapter the account has not unlocked (see the chapter route below). */
+/**
+ * The server refuses a chapter the account has not unlocked (see the chapter route below). ON by default since 30 Nov 2026
+ * (the app is not launched yet, and the build that sends the player's sign-in with the download exists); NIGHTGLASS_GATE=off
+ * switches it off again, for example to let an older test build download chapters.
+ */
 export function nightglassGateOn(): boolean {
   const v = (process.env.NIGHTGLASS_GATE ?? "").trim().toLowerCase();
-  return v === "on" || v === "1" || v === "true" || v === "yes";
+  return !(v === "off" || v === "0" || v === "false" || v === "no");
 }
 
 export default function registerGamesRoute(app: Express) {
@@ -68,10 +72,10 @@ export default function registerGamesRoute(app: Express) {
     if (!fs.existsSync(full)) return res.status(404).send("Not found");
 
     // A chapter after the first is something the player UNLOCKS (waiting 28 days, or 25 credits), and that was only checked
-    // in the app: anyone who knew the address could download chapters 2 to 12 for nothing. With NIGHTGLASS_GATE=on the
-    // server checks it too: the request must come from a signed-in account that has this chapter unlocked.
-    // Off by default, because the app builds in testers' hands do not send their sign-in with the download; turn it on
-    // once a build that does (src/game/nightglassDownloads.ts) is out.
+    // in the app: anyone who knew the address could download chapters 2 to 12 for nothing. The server checks it too: the
+    // request must come from a signed-in account that has this chapter unlocked. Builds from before 30 Nov 2026 do not send
+    // their sign-in with the download (src/game/nightglassDownloads.ts does now), so they cannot fetch chapters 2 and up
+    // while this is on; NIGHTGLASS_GATE=off lets them.
     const chapterNumber = Number(file.match(/\d+/)![0]);
     const gated = nightglassGateOn() && chapterNumber >= 2;
     if (gated) {

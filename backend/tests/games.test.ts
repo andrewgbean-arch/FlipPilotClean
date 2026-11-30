@@ -11,6 +11,9 @@ import { getBalance, grant } from "../utils/creditStore";
 import { progressFor, UNLOCK_CREDITS, UNLOCK_DAYS } from "../utils/nightglassStore";
 
 // Operation Nightglass chapter downloads: the files the app fetches, and nothing else.
+// These tests are about HOW a chapter is served (size, cache, security policy), not about who may have it, so the sign-in
+// check is switched off here; who may have a chapter is tested in nightglassGate.test.ts.
+process.env.NIGHTGLASS_GATE = "off";
 
 let server: http.Server;
 let base = "";

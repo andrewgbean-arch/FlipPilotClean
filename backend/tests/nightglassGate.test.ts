@@ -40,18 +40,25 @@ function player(email: string) {
   return { account, token: createSession(account.id) };
 }
 
-describe("with the gate OFF (the default) nothing changes", () => {
-  test("a chapter downloads without signing in", async () => {
+describe("the gate is ON by default (since 30 Nov 2026) and NIGHTGLASS_GATE=off switches it off", () => {
+  test("with nothing set, a chapter after the first needs a sign-in", async () => {
     delete process.env.NIGHTGLASS_GATE;
-    const r = await get("/games/nightglass/chapter2.html?v=1");
-    assert.equal(r.status, 200);
-    assert.match(r.cache, /public/);
+    assert.equal((await get("/games/nightglass/chapter2.html?v=1")).status, 401);
+  });
+
+  test("with NIGHTGLASS_GATE=off a chapter downloads without signing in, as before", async () => {
+    for (const off of ["off", "0", "false", "no"]) {
+      process.env.NIGHTGLASS_GATE = off;
+      const r = await get("/games/nightglass/chapter2.html?v=1");
+      assert.equal(r.status, 200, off);
+      assert.match(r.cache, /public/);
+    }
   });
 });
 
-describe("with NIGHTGLASS_GATE=on", () => {
+describe("with the gate on", () => {
   test("setup", () => {
-    process.env.NIGHTGLASS_GATE = "on";
+    delete process.env.NIGHTGLASS_GATE;
   });
 
   test("a chapter after the first needs a signed-in account", async () => {
