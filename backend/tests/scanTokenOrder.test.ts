@@ -76,10 +76,12 @@ describe("token first, then the daily budget, then the token use", () => {
 });
 
 describe("the real /price route is wired in that order", () => {
-  test("requireScanToken, then paidLookupBudget, then spendScanToken", async () => {
+  test("requireScanToken, then the title check, then paidLookupBudget, then spendScanToken", async () => {
     const fs = await import("fs");
     const path = await import("path");
     const source = fs.readFileSync(path.join(__dirname, "..", "routes", "scanSteps.ts"), "utf8");
-    assert.match(source, /router\.post\("\/price",\s*rateLimit\(\d+\),\s*requireScanToken,\s*paidLookupBudget,\s*spendScanToken,/);
+    // The title check (titleFirst) sits between the token look and the budget: a request with no usable name must use
+    // up neither a slot of the day's budget nor one of the customer's own token uses.
+    assert.match(source, /router\.post\("\/price",\s*rateLimit\(\d+\),\s*requireScanToken,\s*titleFirst,\s*paidLookupBudget,\s*spendScanToken,/);
   });
 });

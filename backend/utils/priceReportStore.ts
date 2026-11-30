@@ -32,12 +32,11 @@ export type PriceReportItem = {
 };
 
 function load(): PriceReportItem[] {
-  try {
-    const raw = JSON.parse(fs.readFileSync(PRICE_REPORT_PATH, "utf8"));
-    return Array.isArray(raw?.items) ? raw.items : [];
-  } catch {
-    return [];
-  }
+  // No file yet is an empty list. A file that is there but unreadable is NOT: the next save would overwrite it with
+  // an almost empty one and lose what was left, so it throws and the file is kept for someone to look at.
+  if (!fs.existsSync(PRICE_REPORT_PATH)) return [];
+  const raw = JSON.parse(fs.readFileSync(PRICE_REPORT_PATH, "utf8"));
+  return Array.isArray(raw?.items) ? raw.items : [];
 }
 
 const save = (items: PriceReportItem[]) => writeJsonAtomic(PRICE_REPORT_PATH, { items });

@@ -2,7 +2,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { deleteAccountCredits } from "./creditStore";
-import { accountFreeKey, deleteFreeScanRecord } from "../middleware/freeScanLimit";
+import { keepCounterForEmail, restoreCounterForEmail } from "../middleware/freeScanLimit";
 import { deleteAccountNightglass } from "./nightglassStore";
 import { DATA_DIR, writeJsonAtomic as writeFileAtomically } from "../config/dataDir";
 
@@ -203,7 +203,9 @@ export function accountById(id: string): Account | null {
 }
 
 const usableDeviceId = (id: unknown): id is string =>
-  typeof id === "string" && id.length >= 8 && id.length <= 200 && !id.startsWith("system:");
+  // `system:` ids are the server's own, and `dealer:` ones belong to Dealer OS dealerships: an account must never
+  // adopt one as its own id, or deleting that account would erase the dealership's Marketplace data.
+  typeof id === "string" && id.length >= 8 && id.length <= 200 && !id.startsWith("system:") && !id.startsWith("dealer:");
 
 /**
  * The account for a verified email, made if it is new. A NEW account keeps the phone's current id
@@ -252,6 +254,8 @@ export function findOrCreateAccount(email: string, currentDeviceId: unknown, now
     lastLoginAt: now.toISOString(),
   };
   saveAccounts([...accounts, account]);
+  // Whatever this email had used this month before an earlier account was deleted still counts.
+  restoreCounterForEmail(account.id, email);
   return { account, isNew: true };
 }
 
@@ -321,7 +325,9 @@ export function deleteAccount(id: string): boolean {
   saveAccounts(accounts.filter((a) => a.id !== id));
   deleteAccountCredits(id);
   deleteAccountNightglass(id);
-  deleteFreeScanRecord(accountFreeKey(id));
+  // The counter goes, except this month's count, kept under a one-way scramble of the email so deleting and signing up
+  // again does not hand out a fresh allowance (see keepCounterForEmail).
+  keepCounterForEmail(id, account.email);
   saveSessions(loadSessions().filter((s) => s.accountId !== id));
   saveCodes(loadCodes().filter((c) => c.email !== account.email));
   return true;

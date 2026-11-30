@@ -2,7 +2,7 @@ import axios from "axios";
 import type { EbayMarketResult } from "./ebayMarket";
 import fetchEbayBrowseMarket from "./ebayBrowseApi";
 import { noteSerpApiFailure, noteSerpApiSuccess } from "../utils/serpApiBalance";
-import { extractPackCount, extractVolume, filterOutliers, isCapacityRatedGoods, isNotTheItem, isSeatingGoods, matchesQuery, namesAModel, priceForPack, sharesNumericIdentity } from "./bulkListingFilter";
+import { extractPackCount, extractVolume, filterOutliers, isCapacityRatedGoods, isNotTheItem, isSeatingGoods, matchesQuery, namesAModel, priceForPack, sharesNumericIdentity, statesItsOwnSize } from "./bulkListingFilter";
 import { decidePrices, type AgeBand, type Grade } from "./priceModel";
 import { SourceCache } from "../utils/sourceCache";
 import { openAiUsage, recordCost } from "../utils/costLog";
@@ -111,14 +111,38 @@ export function googleStillMissing(googleSkipped: boolean, google: { avg: number
  * a real, expensive item's price silently landing about 1000x too low.
  */
 export function parseListedPrice(raw: unknown): number {
-  return parseFloat(String(raw).replace(/[^0-9.,]/g, "").replace(/,/g, ""));
+  const text = String(raw);
+  // "£12 – £20" is a range and "£12.50 was £20" two prices: stripping everything but digits glued them into 1220 and
+  // 12.502. A text with more than one amount in it has no single shelf price, so it is read as no price at all.
+  const amounts = text.replace(/(\d),(?=\d{3}\b)/g, "$1").match(/\d+(?:\.\d+)?/g) ?? [];
+  if (amounts.length > 1) return NaN;
+  return parseFloat(text.replace(/[^0-9.,]/g, "").replace(/,/g, ""));
 }
 
 /* --------------------------------------------------
    ⭐ Helper: merge prices safely
 -------------------------------------------------- */
+/**
+ * ONE shop listing that is more than three times everything else we know about the item's new price (the AI's and eBay's own
+ * new listings) is not a shelf price. Found 30 Nov 2026 recording real Google results: for "Ninja AF300UK Air Fryer" the search
+ * found a single listing at £1,025.68, which became the item's new price, the floor and the "Retail price" row (the real price
+ * new is about £170); the sell price was saved only because 28 eBay listings said £63. Needs BOTH other opinions to be known and
+ * to be far below, so a genuinely expensive item the AI and eBay have never heard of still gets its one shop price.
+ */
+export function isLonelyShopPrice(
+  google: { avg?: number | null; count?: number | null } | null | undefined,
+  aiNew: number | null,
+  ebayNew: number | null
+): boolean {
+  if (!google || google.count !== 1 || typeof google.avg !== "number" || !Number.isFinite(google.avg)) return false;
+  if (aiNew == null || ebayNew == null || aiNew <= 0 || ebayNew <= 0) return false;
+  return google.avg > 3 * Math.max(aiNew, ebayNew);
+}
+
 function safeNumber(n: unknown): number | null {
-  if (typeof n === "number" && !isNaN(n)) return n;
+  // A price is a real amount, zero allowed (an old model the AI says is no longer sold new is a genuine 0). NaN, Infinity (1e999) and negatives are no price: they were
+  // let through and then shown in the range on the result screen.
+  if (typeof n === "number" && Number.isFinite(n) && n >= 0) return n;
   return null;
 }
 
@@ -164,6 +188,8 @@ async function fetchGoogleShopping(query: string, wantedCount?: number | null) {
     // own capacity in a photo, so the oversized-volume rule is skipped for it outright.
     const ownVolume = extractVolume(query);
     const capacityRatedGoods = isCapacityRatedGoods(query);
+    // For the bulk-size rule only (see statesItsOwnSize): a 5.2L air fryer is not a catering container.
+    const sizeStatedGoods = statesItsOwnSize(query);
     const seatingGoods = isSeatingGoods(query);
 
     for (const item of sameProduct.length >= 3 ? sameProduct : fallbackPool) {
@@ -175,7 +201,7 @@ async function fetchGoogleShopping(query: string, wantedCount?: number | null) {
 
       const listed = parseListedPrice(c);
       // Scaled to the scanned pack size where the listing says its own; dropped if bulk.
-      const p = priceForPack(item.title, listed, wantedCount, ownVolume, capacityRatedGoods);
+      const p = priceForPack(item.title, listed, wantedCount, ownVolume, sizeStatedGoods);
       if (p !== null) rawPrices.push(p);
     }
 
@@ -747,20 +773,23 @@ export default async function fetchMarketData(
     // as their own object so a later request for a different Condition or Age can redo just this
     // step, with no fresh lookup, from evidence that never varies with what was picked.
     const usedPrice = safeNumber(ebay?.average ?? ebay?.lowest ?? null);
+    // One shop listing far above everything else we know is not a shelf price (see isLonelyShopPrice): it is left out
+    // of the price evidence AND of the Retail / Trends rows, as if Google had found nothing.
+    const shop = isLonelyShopPrice(google, safeNumber(aiEstimate?.newPrice), safeNumber(ebayNew?.average)) ? null : google;
     const priceInputs = {
       // With Google skipped, a sealed/new item's own eBay listings are the shelf-price evidence: they are
       // new listings, and their average is 90% of the middle asking price, so it is put back to that.
       ebayNew: safeNumber(ebayNew?.average ?? (googleSkipped && !usedMode && ebay?.average ? ebay.average / 0.9 : null)),
       ebay: usedPrice,
       ebayListings: ebay?.soldCount ?? null,
-      googleNew: safeNumber(google?.avg),
+      googleNew: safeNumber(shop?.avg),
       aiNew: safeNumber(aiEstimate?.newPrice),
       aiUsedMin: aiPriceMin,
       aiUsedMax: aiPriceMax,
-      marketFloor: safeNumber(google?.min),
+      marketFloor: safeNumber(shop?.min),
       aiRecognised: aiEstimate?.recognised ?? null,
       namedModel: namesAModel(query),
-      googleListings: google?.count ?? 0,
+      googleListings: shop?.count ?? 0,
     };
     // Only newPrice is needed here (it never varies with grade/age — see priceModel.ts); this
     // request's own sell/buy are worked out below, from priceEvidence(), the same way a cache hit's
@@ -772,8 +801,8 @@ export default async function fetchMarketData(
     // skipped or found nothing they used to be filled with the AI's USED range (a used Galaxy S21 showed "Retail price £500"), and
     // that also gave the confidence score its 20 points for a Google range nobody had. They are left empty now and the screen hides
     // the rows. The range below (lowest / highest) still falls back to the AI, as before.
-    const googlePriceMin = safeNumber(google?.min ?? null);
-    const googlePriceMax = safeNumber(google?.max ?? null);
+    const googlePriceMin = safeNumber(shop?.min ?? null);
+    const googlePriceMax = safeNumber(shop?.max ?? null);
 
     const lowest = safeNumber(ebay?.lowest ?? googlePriceMin ?? aiPriceMin ?? usedPrice ?? null);
     const highest = safeNumber(ebay?.highest ?? googlePriceMax ?? aiPriceMax ?? retailPrice ?? null);
@@ -813,8 +842,8 @@ const image =
       retailPrice,
       googlePriceMin,
       googlePriceMax,
-      googleShelfPrice: safeNumber(google?.avg ?? null),
-      googleCount: google?.count ?? 0,
+      googleShelfPrice: safeNumber(shop?.avg ?? null),
+      googleCount: shop?.count ?? 0,
       googleSearched: !googleSkipped,
       lowest,
       highest,

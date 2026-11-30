@@ -81,6 +81,15 @@ export function loadAccount(): Promise<void> {
   return ready;
 }
 
+/**
+ * The sign-in header for a request that does not go through fetch (a file download, which the fetch wrapper below cannot
+ * see). Empty when nobody is signed in.
+ */
+export async function authHeaders(): Promise<Record<string, string>> {
+  await loadAccount();
+  return session?.token ? { Authorization: `Bearer ${session.token}` } : {};
+}
+
 function subscribe(fn: () => void): () => void {
   listeners.add(fn);
   return () => {

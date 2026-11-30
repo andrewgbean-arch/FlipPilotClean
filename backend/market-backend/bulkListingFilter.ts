@@ -148,6 +148,18 @@ export function isCapacityRatedGoods(query: string | null | undefined): boolean 
   return !!query && CAPACITY_RATED_GOODS.test(query);
 }
 
+// Goods whose TITLE normally states a size over the 2 litre / 2 kg bulk line ("Ninja AF300UK 5.2L Air Fryer", "Meaco 20L Dehumidifier",
+// "KitchenAid Artisan 4.8L Stand Mixer", "Dyson V8 Absolute Vacuum 2.6kg"), and which a photo or a model number never states. Found 28 Nov 2026:
+// every such listing was dropped as a "bulk" container unless it left its size out. Kept apart from CAPACITY_RATED_GOODS on purpose: that list also
+// switches on the appliance PARTS words (drawer, handle, container, pump...), and a dual DRAWER air fryer or a vacuum with a HANDLE is the whole item.
+const SIZE_STATED_GOODS =
+  /\b(air fryer|airfryer|pressure cooker|slow cooker|multi.?cooker|rice cooker|dehumidifier|humidifier|air purifier|stand mixer|food mixer|vacuum|hoover|steam cleaner|pressure washer|treadmill|cool ?box|paddling pool)\b/i;
+
+/** True for the scanned item when a size over the bulk line is normal for it (see SIZE_STATED_GOODS), as well as for isCapacityRatedGoods. */
+export function statesItsOwnSize(query: string | null | undefined): boolean {
+  return isCapacityRatedGoods(query) || (!!query && SIZE_STATED_GOODS.test(query));
+}
+
 // Chairs and similar seating: found live searching "Herman Miller Aeron Chair" — every "new
 // condition" eBay listing was a spare part (a headrest, a gas cylinder, a lumbar pad, arm pads,
 // seat foam, touch-up paint), none caught by NOT_THE_ITEM, dragging the whole chair's own new
@@ -227,7 +239,9 @@ function multiplierOf(title: string): number | null {
  * "6x ... 80s" → 480, "Total 480 Lozenges" → 480), or null when it doesn't say.
  */
 function unitsOf(rawText: string): number | null {
-  const text = dropSizeMarks(dropCaratMarks(rawText));
+  // "Total 1,200 Lozenges" and "Vitamin C 1,000 Tablets": a comma between thousands is part of the number (the patterns
+  // below stop at it, so the first read as a total of 1 and the second as no count at all).
+  const text = dropSizeMarks(dropCaratMarks(rawText)).replace(/(\d),(?=\d{3}\b)/g, "$1");
   const total = text.match(TOTAL);
   if (total) return parseInt(total[1], 10);
 
@@ -273,6 +287,32 @@ export function extractVolume(text: string | null | undefined): number | null {
   return m ? parseFloat(m[1]) : null;
 }
 
+// A BOOK about the item is not the item: "The UK Instant Pot Duo Electric Pressure Cooker Cookbook For Beginners" (£9) and "Instant Pot Cookbook Lot ... 2 Books" matched
+// the search for an Instant Pot and were 4 of the 15 listings behind a median price of £10 (found live 28 Nov 2026, replaying the filters on eBay UK). Only a COOKBOOK or RECIPE
+// BOOK, and not one the appliance comes WITH ("Thermomix TM6 with cookbook", "incl. recipe book", "& cookbook", "free cookbook"); not when the search itself is for a book.
+const COOKBOOK_WORD = /\b(cook ?books?|recipe books?)\b/i;
+const COOKBOOK_COMES_WITH = /(?:\bwith\b|\bincl\w*\.?|\bplus\b|\bfree\b|\+|&)\s*(?:[\w-]+\s+){0,2}(?:cook ?books?|recipe books?)\b/i;
+export function isCookbookListing(title: string, query: string): boolean {
+  if (/book/i.test(query) || /\brecipes?\b/i.test(query)) return false;
+  return COOKBOOK_WORD.test(title) && !COOKBOOK_COMES_WITH.test(title);
+}
+
+// The same problem in other languages: "Philips Airfryer XXL" had Dutch ("Kookboek"), German ("Rezeptbuch", "Kochbuch") and French ("Le livre de cuisine ... recettes") cookbooks
+// among its 13 listings behind a median of £12 (28 Nov 2026), and no English word to catch them by. eBay names the CATEGORY of every listing, and "Books, Comics & Magazines" is
+// category 267 whatever the language the title or the name is in. So a listing in it is dropped, unless the search is for a book itself: either it says so, or most of what came
+// back IS books (a search for "Harry Potter and the Philosopher's Stone" must keep its own listings).
+const BOOK_CATEGORY_ID = "267";
+const SEARCH_IS_FOR_A_BOOK = /book|comic|magazine|novel|annual|manual|guide|dvd|cd\b|vinyl|poster|print/i;
+export const isInBookCategory = (item: any): boolean =>
+  Array.isArray(item?.categories) && item.categories.some((c: any) => String(c?.categoryId) === BOOK_CATEGORY_ID);
+
+/** True when books in the results should be dropped: the search is not for a book and books are a minority of what came back. */
+export function dropBookCategory(query: string, summaries: any[]): boolean {
+  if (SEARCH_IS_FOR_A_BOOK.test(query) || summaries.length === 0) return false;
+  const books = summaries.filter(isInBookCategory).length;
+  return books > 0 && books / summaries.length < 0.5;
+}
+
 // Listings for something that goes WITH the item, or for a broken one, are not
 // the item: a "JBL Charge 4 case" or "JBL Charge 4 for parts" says nothing about
 // what a working speaker is worth, but it matches the search and drags the price down.
@@ -281,7 +321,7 @@ export function extractVolume(text: string | null | undefined): number | null {
 // eBay's whole first page of results was every one of these, none caught by the words above —
 // they name a component, not an accessory, and none of the words below were on the list.
 const NOT_THE_ITEM =
-  /\b(case|cover|pouch|sleeve|skin|strap|lanyard|stand|mount|holder|bracket|cable|charger|charging|adapter|adaptor|battery|batteries|replacement|spare|spares|parts|repair|faulty|broken|damaged|untested|manual|sticker|decal|box only|empty box|not working|no power|dead|clip|hook|chuck|bits|brushes|gasket|nozzle|tank|filter|filters|descaler|descaling|valve|seal|seals|pipe|hose|jug|carafe|portafilter|group\s?head|3d model|3d render|digital model|cad model|stl file|render pack|motor|control board|circuit board|pcb|module|drum bearing|bearing|heater element|heating element|condenser unit|condenser box|drive belt|thermostat|capacitor|carbon brush|hinge|door|interlock|control panel)\b/gi;
+  /\b(case|cover|pouch|sleeve|skin|strap|lanyard|stand|mount|holder|bracket|cable|charger|charging|adapter|adaptor|battery|batteries|replacement|spare|spares|parts|repair|faulty|broken|damaged|untested|manual|sticker|decal|box only|empty box|not working|no power|dead|clip|hook|chuck|bits|brushes|gasket|nozzle|tank|filter|filters|descaler|descaling|valve|seal|seals|pipe|hose|jug|carafe|portafilter|group\s?head|3d model|3d render|digital model|cad model|stl file|render pack|motor|control board|circuit board|pcb|module|drum bearing|bearing|heater element|heating element|condenser unit|condenser box|drive belt|thermostat|thermistor|thermal fuse|capacitor|carbon brush|hinge|door|interlock|control panel)\b/gi;
 
 // The PLURAL of the accessory words "skin" and "cover" above, and "decal", "sticker" ("Sony WH-1000XM4 Headphones Skins Matrix Black", "Skins, Wraps & Covers", "Trek Marlin 7 2025 Decals"). The
 // list above only has the singular, so every one of these got through: found 10 Nov 2026 on a "Sony WH-1000XM4" scan with the shop search on, where eleven identical £25 "Headphones Skins"
@@ -380,6 +420,7 @@ export function isNotTheItem(
 ): boolean {
   if (!title) return false;
   if (isMadeForQuery(title, query)) return true;
+  if (isCookbookListing(title, query)) return true;
   const wanted = query.toLowerCase();
   // A capacity-rated item that's actually luggage doesn't get the appliance-only parts words (see
   // LUGGAGE_GOODS above); seating that's actually a sofa doesn't get the chair-only ones.
@@ -538,6 +579,12 @@ export function matchesQuery(title: string | null | undefined, query: string): b
   const wanted = identifyingWords(query);
   if (wanted.length === 0) return true; // a generic search: nothing to match on
   if (!title) return false;
+
+  // NOT done, on purpose (28 Nov 2026 audit): "Pro", "Plus", "Max", "Ultra", "Mini" and "Lite" are on the generic list, so
+  // "PlayStation 5 Pro" matches a plain "PlayStation 5 Slim". A rule that rejects a variant word on one side only was tried and
+  // broke fetchMarketData.shelfPrice.check.ts: for "Duotts C29" it dropped the C29 Lite listings, the pool fell under 3 and the
+  // fallback pool (which has no variant check at all) took everything, so the price got WORSE (213 against 383). It needs a
+  // measured test on real scans, not a guess.
 
   const have = words(title);
   const found = wanted.filter((w) => have.some((h) => sameWord(h, w))).length;

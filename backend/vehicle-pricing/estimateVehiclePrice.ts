@@ -23,7 +23,7 @@ const CARS_CATEGORY_ID = "9801"; // eBay GB: Cars, Motorcycles & Vehicles > Cars
 // Listings for a written-off, non-runner or partable car are not comparable
 // to a normal roadworthy one - the same "not the item" problem as spare
 // parts polluting a regular item's price, just car-shaped.
-const NOT_COMPARABLE = /spares?\s*(or|\/)\s*repair|non.?runner|salvage|write.?off|cat(?:egory)?\s*[a-d]\b|export\s*only|no\s*mot|non.?mot|breaking|for\s*parts/i;
+export const NOT_COMPARABLE = /spares?\s*(or|\/)\s*repair|non.?runner|salvage|write.?off|cat(?:egory)?\s*[a-dns]\b|export\s*only|no\s*mot|non.?mot|breaking|for\s*parts/i;
 
 export type VehicleCondition = "excellent" | "good" | "fair" | "poor";
 
@@ -203,9 +203,10 @@ export async function estimateVehiclePrice(input: VehiclePriceInput): Promise<Ve
   }
 
   // MOT record: outstanding failures matter far more than routine advisories.
-  const motPenalty = Math.min(
-    MAX_MOT_PENALTY,
-    input.motFailureCount * 0.08 + input.motAdvisoryCount * 0.015
+  // Never below zero: a negative count would turn the penalty into a price RISE.
+  const motPenalty = Math.max(
+    0,
+    Math.min(MAX_MOT_PENALTY, Math.max(0, input.motFailureCount) * 0.08 + Math.max(0, input.motAdvisoryCount) * 0.015)
   );
   if (motPenalty > 0) {
     estimate *= 1 - motPenalty;

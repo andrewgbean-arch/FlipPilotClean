@@ -21,10 +21,9 @@ import { useUserSettings } from "@/features/settings/UserSettingsContext";
 import { triggerHaptic } from "@/components/ui/haptics";
 import { deleteKeptPhotos } from "@/utils/keptPhotos";
 import { mileageHistoryFromTests, motStatusFromExpiry, parseMotTests } from "../utils/motTests";
+import { clearHistoryStorage, loadHistory, saveHistory, startingState, type WrittenState } from "../utils/historyStorage";
 
-const STORAGE_KEY = "@flippilot_vehicle_history_v1";
-
-// A raw copy of anything read from STORAGE_KEY that could not be used as it
+// A raw copy of anything read from the saved history that could not be used as it
 // was, so a bad read can never turn into a permanent overwrite.
 const BACKUP_KEY = "@flippilot_vehicle_history_v1_backup";
 
@@ -49,13 +48,6 @@ const newId = () => {
   const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 };
-
-const isStoredFlip = (v: unknown): v is FlipRecord =>
-  typeof v === "object" &&
-  v !== null &&
-  !Array.isArray(v) &&
-  typeof (v as { id?: unknown }).id === "string" &&
-  (v as { id: string }).id.length > 0;
 
 const backUpRaw = async (raw: string) => {
   try {
@@ -156,6 +148,9 @@ export const VehicleHistoryProvider = ({ children }: { children: ReactNode }) =>
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const hydration = useRef<Promise<void>>(Promise.resolve());
+  // What is stored on the phone now (shard by shard), and the queue that keeps writes in order.
+  const written = useRef<WrittenState>({ shards: [], index: null, verified: false });
+  const saveChain = useRef<Promise<void>>(Promise.resolve());
 
   const { addNotification } = useDealerNotifications();
 
@@ -185,49 +180,44 @@ export const VehicleHistoryProvider = ({ children }: { children: ReactNode }) =>
 
   /* -------------------------------------------------------
      ⭐ LOAD VEHICLES
-     Nothing is written to STORAGE_KEY until this has finished
-     without an error (or found that the key is empty).
+     Nothing is written to the saved history until this has finished
+     without an error (or found that nothing is stored).
   ------------------------------------------------------- */
   useEffect(() => {
     const hydrate = async () => {
-      let raw: string | null;
-      try {
-        raw = await AsyncStorage.getItem(STORAGE_KEY);
-      } catch (e) {
+      // The list is kept in shards (see historyStorage.ts); the old single key is still read when there is no index.
+      const result = await loadHistory(AsyncStorage);
+
+      if (result.status === "read-failed") {
         // We don't know what is stored, so leave it exactly as it is.
-        console.log("VehicleHistory load error", e);
+        console.log("VehicleHistory load error");
         setLoadError(READ_FAILED_MESSAGE);
         setLoaded(true);
         return;
       }
 
-      if (!raw) {
+      if (result.status === "empty") {
         setLoaded(true);
         return;
       }
 
-      let list: FlipRecord[];
-      try {
-        const parsed: unknown = JSON.parse(raw);
-        if (!Array.isArray(parsed)) throw new Error("Saved history is not a list");
-
-        list = parsed.filter(isStoredFlip);
-        if (list.length !== parsed.length) {
-          console.log(
-            `VehicleHistory dropped ${parsed.length - list.length} unreadable entries`
-          );
-          // The next save rewrites the key without them, so keep what was there.
-          await backUpRaw(raw);
-        }
-      } catch (e) {
-        console.log("VehicleHistory parse error", e);
-        await backUpRaw(raw);
+      if (result.status === "unreadable") {
+        console.log("VehicleHistory parse error");
+        await backUpRaw(result.raw);
         setLoadError(UNREADABLE_MESSAGE);
         setLoaded(true);
         return;
       }
 
-      setVehicles((current) => mergeLoaded(list, current));
+      if (result.dropped) {
+        console.log("VehicleHistory dropped unreadable entries");
+        // The next save rewrites the list without them, so keep what was there.
+        await backUpRaw(result.raw);
+      }
+
+      // What is stored now, so a save writes only the shards that change.
+      written.current = startingState(result);
+      setVehicles((current) => mergeLoaded(result.list, current));
       setLoaded(true);
     };
 
@@ -244,14 +234,17 @@ export const VehicleHistoryProvider = ({ children }: { children: ReactNode }) =>
     // one that decides whether saving is failing.
     let stale = false;
 
-    const save = async () => {
-      try {
-        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(vehicles));
-        if (!stale) setSaveError(null);
-      } catch (e) {
-        console.log("VehicleHistory save error", e);
-        if (!stale) setSaveError(SAVE_FAILED_MESSAGE);
-      }
+    // One write at a time, in order: each write works out what changed against what the one before it left stored.
+    const save = () => {
+      saveChain.current = saveChain.current.then(async () => {
+        try {
+          await saveHistory(AsyncStorage, vehicles, written.current);
+          if (!stale) setSaveError(null);
+        } catch (e) {
+          console.log("VehicleHistory save error", e);
+          if (!stale) setSaveError(SAVE_FAILED_MESSAGE);
+        }
+      });
     };
     save();
 
@@ -535,9 +528,18 @@ export const VehicleHistoryProvider = ({ children }: { children: ReactNode }) =>
     // old list back afterwards.
     await hydration.current;
 
+    // The photos kept in the app's own folder go too, like deleting each one (they would otherwise stay on the phone for
+    // good, out of reach of the app). Others, such as a listing's, are untouched.
+    void deleteKeptPhotos(
+      vehicles.flatMap((v) => [(v as any).image, ...(Array.isArray((v as any).images) ? (v as any).images : [])])
+    );
+
     try {
       // The backup goes too: the person asked for this data to be deleted.
-      await AsyncStorage.multiRemove([STORAGE_KEY, BACKUP_KEY]);
+      await clearHistoryStorage(AsyncStorage);
+      await AsyncStorage.removeItem(BACKUP_KEY);
+      // Nothing is stored now, so the next save writes everything afresh.
+      written.current = { shards: [], index: null, verified: false };
       // The key is empty now, so saving is safe again after a failed load.
       setLoadError(null);
     } catch (e) {

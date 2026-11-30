@@ -43,6 +43,7 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 // A "not on the plan" answer is only remembered briefly, so someone who has just subscribed isn't kept out for minutes.
 const NOT_ON_PLAN_TTL_MS = 60 * 1000;
 const cache = new Map<string, { status: PlanStatus; checkedAt: number }>();
+const MAX_CACHED_DEVICES = 5000;
 
 /** Is this device on the paid plan, and which billing period is it in? Asked of RevenueCat itself, never the phone. */
 export async function planStatus(deviceId: string): Promise<PlanStatus> {
@@ -80,7 +81,15 @@ export async function planStatus(deviceId: string): Promise<PlanStatus> {
     answered = err?.response?.status === 404;
   }
 
-  if (answered) cache.set(deviceId, { status, checkedAt: Date.now() });
+  if (answered) {
+    // The id comes from the request, so a caller can make up as many as they like: the table is capped, oldest out
+    // first (a Map keeps insertion order), so it cannot grow for ever.
+    if (cache.size >= MAX_CACHED_DEVICES) {
+      const oldest = cache.keys().next().value;
+      if (oldest !== undefined) cache.delete(oldest);
+    }
+    cache.set(deviceId, { status, checkedAt: Date.now() });
+  }
   return status;
 }
 

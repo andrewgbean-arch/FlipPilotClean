@@ -1,6 +1,6 @@
 import axios from "axios";
 import { EbayMarketResult } from "./ebayMarket";
-import { extractVolume, filterOutliers, isCapacityRatedGoods, isNotTheItem, isSeatingGoods, matchesQuery, priceForPack, sharesNumericIdentity } from "./bulkListingFilter";
+import { dropBookCategory, extractVolume, filterOutliers, isCapacityRatedGoods, isInBookCategory, isNotTheItem, isSeatingGoods, matchesQuery, priceForPack, sharesNumericIdentity, statesItsOwnSize } from "./bulkListingFilter";
 import { recordCost } from "../utils/costLog";
 
 /* --------------------------------------------------
@@ -143,6 +143,8 @@ export default async function fetchEbayBrowseMarket(
     // A tumble dryer, fridge or similar never states its own capacity in a photo (it's on an
     // internal rating plate), so ownVolume alone can't protect these — skip that rule for them outright.
     const capacityRatedGoods = isCapacityRatedGoods(query);
+    // For the bulk-size rule only (see statesItsOwnSize): a 5.2L air fryer is not a catering container.
+    const sizeStatedGoods = statesItsOwnSize(query);
     // A chair's own spare parts (a headrest, a gas cylinder, a lumbar pad) are the same problem in
     // furniture terms — see isSeatingGoods/SEATING_PARTS_EXTRA in bulkListingFilter.ts.
     const seatingGoods = isSeatingGoods(query);
@@ -157,14 +159,22 @@ export default async function fetchEbayBrowseMarket(
     const sameProduct = summaries.filter((i: any) => matchesQuery(i?.title, query));
     const pool = sameProduct.length >= 3 ? sameProduct : summaries.filter((i: any) => sharesNumericIdentity(i?.title, query));
 
+    // A book about the item (in any language: eBay's own category says so) is not the item; see dropBookCategory.
+    const skipBooks = dropBookCategory(query, summaries);
+
     for (const item of pool) {
+      if (skipBooks && isInBookCategory(item)) continue;
       // Accessories, spares and faulty units are not the item.
       if (isNotTheItem(item?.title, query, capacityRatedGoods, seatingGoods)) continue;
       if (/parts|not working|faulty/i.test(String(item?.condition ?? ""))) continue;
 
       // Scaled to the scanned pack size where the listing says its own; dropped if bulk.
+      // The marketplace is eBay UK, so a price is in pounds. One that says it is in another currency is not read as pounds (a
+      // 20 euro listing is not a 20 pound one). A listing that names no currency is taken as pounds, as before.
+      const currency = item?.price?.currency;
+      if (typeof currency === "string" && currency && currency.toUpperCase() !== "GBP") continue;
       const listed = parseFloat(item?.price?.value);
-      const value = priceForPack(item?.title, listed, wantedCount, ownVolume, capacityRatedGoods) ?? NaN;
+      const value = priceForPack(item?.title, listed, wantedCount, ownVolume, sizeStatedGoods) ?? NaN;
       if (isNaN(value)) continue;
       rawPrices.push(value);
 

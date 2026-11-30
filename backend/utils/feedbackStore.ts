@@ -29,12 +29,11 @@ export type FeedbackItem = {
 };
 
 function load(): FeedbackItem[] {
-  try {
-    const raw = JSON.parse(fs.readFileSync(FEEDBACK_PATH, "utf8"));
-    return Array.isArray(raw?.items) ? raw.items : [];
-  } catch {
-    return [];
-  }
+  // No file yet is an empty list. A file that is there but unreadable is NOT: the next save would overwrite it with
+  // an almost empty one and lose what was left, so it throws and the file is kept for someone to look at.
+  if (!fs.existsSync(FEEDBACK_PATH)) return [];
+  const raw = JSON.parse(fs.readFileSync(FEEDBACK_PATH, "utf8"));
+  return Array.isArray(raw?.items) ? raw.items : [];
 }
 
 const save = (items: FeedbackItem[]) => writeJsonAtomic(FEEDBACK_PATH, { items });

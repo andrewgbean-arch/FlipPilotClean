@@ -14,6 +14,32 @@ import { loadListings } from "./publishedListings";
 import { rateLimit } from "../middleware/rateLimit";
 import { sellingGate } from "../middleware/sellingGate";
 
+/** States handed out for an eBay sign-in that has not come back yet: state -> the device it was made for, and when it runs out. */
+const pendingStates = new Map<string, { deviceId: string; expires: number }>();
+const STATE_LIFE_MS = 10 * 60_000;
+const MAX_PENDING_STATES = 2000;
+
+function newState(deviceId: string): string {
+  const now = Date.now();
+  for (const [s, p] of pendingStates) if (p.expires <= now) pendingStates.delete(s);
+  // Full of live ones: the oldest goes (a Map keeps insertion order), so it can never grow without limit.
+  while (pendingStates.size >= MAX_PENDING_STATES) {
+    const oldest = pendingStates.keys().next().value;
+    if (oldest === undefined) break;
+    pendingStates.delete(oldest);
+  }
+  const state = crypto.randomBytes(16).toString("hex");
+  pendingStates.set(state, { deviceId, expires: now + STATE_LIFE_MS });
+  return state;
+}
+
+/** True once, for a state made for this device that has not run out. The state is used up either way. */
+function takeState(state: string, deviceId: string): boolean {
+  const found = pendingStates.get(state);
+  pendingStates.delete(state);
+  return !!found && found.deviceId === deviceId && found.expires > Date.now();
+}
+
 export default function registerEbayExportRoute(app: Express) {
   /* -------------------------------------------------------
      CONNECT: the app opens the returned URL in an auth session
@@ -27,9 +53,10 @@ export default function registerEbayExportRoute(app: Express) {
     const deviceId = String(req.query.deviceId ?? "");
     if (!deviceId) return res.status(400).json({ ok: false, error: "Missing deviceId" });
 
-    // The state round-trips through eBay unchanged - it's how the callback
-    // knows which device this authorization belongs to.
-    const state = crypto.randomBytes(8).toString("hex") + "." + Buffer.from(deviceId).toString("base64url");
+    // The state round-trips through eBay unchanged. It is a one-time number the SERVER remembers for this device, and the
+    // callback only accepts a code that comes with it (see newState / takeState): without that, anyone could post THEIR
+    // eBay code against someone else's device id and connect their own eBay account to it.
+    const state = newState(deviceId);
     res.json({
       ok: true,
       url: buildAuthorizeUrl(state),
@@ -40,9 +67,17 @@ export default function registerEbayExportRoute(app: Express) {
   });
 
   app.post("/ebay/callback", rateLimit(10), async (req: Request, res: Response) => {
-    const { deviceId, code } = req.body ?? {};
+    const { deviceId, code, state } = req.body ?? {};
     if (typeof deviceId !== "string" || typeof code !== "string") {
       return res.status(400).json({ ok: false, error: "Missing deviceId or code" });
+    }
+    // A state that comes with the code must be one this server gave out for THIS device, once. A request with none is
+    // refused too, unless EBAY_REQUIRE_STATE=off (for an app build from before 30 Nov 2026, which does not send it back).
+    const stateRequired = !/^(off|0|false|no)$/i.test((process.env.EBAY_REQUIRE_STATE ?? "").trim());
+    if (state !== undefined || stateRequired) {
+      if (typeof state !== "string" || !takeState(state, deviceId)) {
+        return res.status(400).json({ ok: false, error: "bad-state", message: "That eBay sign-in has run out. Please try connecting again." });
+      }
     }
 
     try {

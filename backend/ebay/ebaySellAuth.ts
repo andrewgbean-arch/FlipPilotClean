@@ -72,12 +72,10 @@ const STORE_FILE = dataPath("ebaySellTokens.json");
 // connected. A plain entry from before encryption still reads, and is
 // encrypted the next time the store is saved.
 function loadStore(): Record<string, StoredTokens> {
-  let raw: Record<string, unknown>;
-  try {
-    raw = JSON.parse(fs.readFileSync(STORE_FILE, "utf8"));
-  } catch {
-    return {};
-  }
+  // No file yet means nobody has connected. A file that is there but unreadable must not be read as "nobody": the next
+  // save would overwrite it and everyone's eBay connection would be lost, so it throws and the file is kept.
+  if (!fs.existsSync(STORE_FILE)) return {};
+  const raw: Record<string, unknown> = JSON.parse(fs.readFileSync(STORE_FILE, "utf8"));
 
   const out: Record<string, StoredTokens> = {};
   for (const [deviceId, entry] of Object.entries(raw)) {
