@@ -17,12 +17,12 @@ export const LEGAL = {
   termsUrl: (process.env.EXPO_PUBLIC_TERMS_URL ?? "https://api.flippilot.co.uk/terms").trim(),
   // The public contact address. A build can override it with the variable above; otherwise this is used,
   // so "For dealers" and "Advertise your business" open an email to us from day one.
-  supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL?.trim() || "support@flippilot.co.uk",
+  supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL?.trim() || "support@folklens.co.uk",
   businessName: process.env.EXPO_PUBLIC_BUSINESS_NAME?.trim() ?? "",
   // Where "For dealers" and "Advertise your business" go. "For dealers" opens the main website, which explains
   // Dealer OS and links to the sign-up. With no page set (empty string in a build) both fall back to an email
   // enquiry to the support address instead (partnerLinks.ts).
-  dealersUrl: (process.env.EXPO_PUBLIC_DEALERS_URL ?? "https://flippilot.co.uk/").trim(),
+  dealersUrl: (process.env.EXPO_PUBLIC_DEALERS_URL ?? "https://folklens.co.uk/").trim(),
   advertiseUrl: process.env.EXPO_PUBLIC_ADVERTISE_URL?.trim() ?? "",
 } as const;
 

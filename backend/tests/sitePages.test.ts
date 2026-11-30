@@ -14,7 +14,7 @@ import { MONTHLY_FREE_LIMIT } from "../middleware/freeScanLimit";
 import { PRO_DAILY_SCANS } from "../utils/proAllowance";
 import { CODE_TTL_MS } from "../utils/accountStore";
 
-// flippilot.co.uk's own pages: home, Privacy Policy, Terms and account deletion. What these tests
+// folklens.co.uk's own pages: home, Privacy Policy, Terms and account deletion. What these tests
 // protect is that what the pages SAY stays true: the numbers are the server's own, every link goes
 // somewhere, nothing is loaded from another company, and the policy names every outside service
 // the code talks to.
@@ -232,16 +232,16 @@ describe("links", () => {
       const html = (await get(p.path)).body;
       for (const m of html.matchAll(/<a\b[^>]*?\shref="(https:\/\/[^"]+)"/g)) outside.add(new URL(m[1]).hostname);
     }
-    // flippilot.co.uk is our own main website (Dealer OS and the app), not another company's.
-    assert.deepEqual([...outside].sort(), ["flippilot.co.uk", "ico.org.uk"]);
+    // folklens.co.uk is our own main website (Dealer OS and the app), not another company's.
+    assert.deepEqual([...outside].sort(), ["folklens.co.uk", "ico.org.uk"]);
   });
 
-  test("the only email address on the pages is support@flippilot.co.uk, and no home address is published", async () => {
+  test("the only email address on the pages is support@folklens.co.uk, and no home address is published", async () => {
     for (const p of PAGES) {
       const html = (await get(p.path)).body;
-      for (const m of html.matchAll(/mailto:([^"?]+)/g)) assert.equal(m[1], "support@flippilot.co.uk", p.path);
+      for (const m of html.matchAll(/mailto:([^"?]+)/g)) assert.equal(m[1], "support@folklens.co.uk", p.path);
       const emails = (text(html).match(/[\w.+-]+@[\w-]+\.[\w.]+/g) ?? []).map((e) => e.replace(/\.+$/, ""));
-      for (const e of emails) assert.equal(e, "support@flippilot.co.uk", `${p.path} shows ${e}`);
+      for (const e of emails) assert.equal(e, "support@folklens.co.uk", `${p.path} shows ${e}`);
       assert.doesNotMatch(html, /Paignton|Dartmouth|TQ4\s?5/i, `${p.path} shows the owner's home address`);
     }
   });
@@ -335,7 +335,7 @@ describe("what the pages say matches the product", () => {
     for (const p of ["/privacy", "/terms", "/delete-account"]) {
       const t = await pageText(p);
       says(t, "Andrew Bean, trading as Folklens", p);
-      says(t, "support@flippilot.co.uk", p);
+      says(t, "support@folklens.co.uk", p);
     }
   });
 

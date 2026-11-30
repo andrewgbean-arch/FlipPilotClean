@@ -57,7 +57,9 @@ const IMPERSONATED: {
   { word: "lloydsbank", realDomains: ["lloydsbank.com"], distinctive: true },
   { word: "monzo", realDomains: ["monzo.com"], distinctive: true },
   { word: "revolut", realDomains: ["revolut.com"], distinctive: true },
-  // Our own address is flippilot.co.uk. flippilot.com belongs to someone else (a US property-flipping business), so mail from it is not ours.
+  // Our own address is folklens.co.uk (flippilot.co.uk was the old one and still sends mail while people move over). flippilot.com belongs to
+  // someone else (a US property-flipping business), so mail from it is not ours. Both names are watched, so neither can be borrowed.
+  { word: "folklens", realDomains: ["folklens.co.uk"], distinctive: true },
   { word: "flippilot", realDomains: ["flippilot.co.uk"], distinctive: true },
   // Ordinary words and place names: only ever judged with a service word beside
   // them, never on the domain alone.
