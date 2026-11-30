@@ -15,6 +15,8 @@ import { trySaveUpload } from "../utils/uploadStore";
 import { addFeedback } from "../utils/feedbackStore";
 import { addPriceReport } from "../utils/priceReportStore";
 import { shouldCount, resetEventGate } from "../utils/advertEventGate";
+import { checkReviewCode, clearReviewAttemptsForTests } from "../utils/reviewAccount";
+import registerEbayExportRoute from "../routes/ebayExport";
 
 // Found in the 28 Nov 2026 audit. Each of these once let something through that should not have got in.
 
@@ -210,5 +212,81 @@ describe("deleting an account does not reset the month's free scans", () => {
     deleteAccount(again.id);
     const third = findOrCreateAccount(email, undefined).account;
     assert.equal(count(third.id), 4);
+  });
+});
+
+describe("the Play reviewers' sign-in cannot be locked by one network", () => {
+  const env = { REVIEW_ACCOUNT_EMAIL: "reviewer@example.com", REVIEW_ACCOUNT_CODE: "482915" };
+  const MIN = 60_000;
+
+  test("five wrong codes shut THAT network only", () => {
+    clearReviewAttemptsForTests();
+    const t0 = Date.parse("2026-11-30T10:00:00Z");
+    for (let i = 0; i < 4; i++) assert.equal(checkReviewCode("000001", t0 + i, env, "1.1.1.1").ok, false);
+    assert.deepEqual(checkReviewCode("000001", t0 + 5, env, "1.1.1.1"), { ok: false, reason: "locked" });
+    assert.deepEqual(checkReviewCode("482915", t0 + MIN, env, "1.1.1.1"), { ok: false, reason: "locked" }, "the attacker's network stays shut, right code or not");
+    assert.deepEqual(checkReviewCode("482915", t0 + MIN, env, "2.2.2.2"), { ok: true }, "the reviewers, on their own network, are not locked out");
+  });
+
+  test("a guesser with many networks is stopped by the backstop for everyone", () => {
+    clearReviewAttemptsForTests();
+    const t0 = Date.parse("2026-11-30T11:00:00Z");
+    for (let n = 0; n < 10; n++) for (let i = 0; i < 5; i++) checkReviewCode("000001", t0 + n * 10 + i, env, `10.0.0.${n}`);
+    assert.deepEqual(checkReviewCode("482915", t0 + MIN, env, "9.9.9.9"), { ok: false, reason: "locked" });
+    assert.deepEqual(checkReviewCode("482915", t0 + 31 * MIN, env, "9.9.9.9"), { ok: true }, "and it opens again after half an hour");
+  });
+});
+
+describe("the eBay sign-in is only accepted with the state the server issued", () => {
+  let server: http.Server;
+  let base = "";
+  const saved: Record<string, string | undefined> = {};
+
+  before(async () => {
+    for (const k of ["EBAY_SELL_CLIENT_ID", "EBAY_SELL_CLIENT_SECRET", "EBAY_SELL_RUNAME", "TOKEN_ENCRYPTION_KEY", "EBAY_REQUIRE_STATE"]) saved[k] = process.env[k];
+    process.env.EBAY_SELL_CLIENT_ID = "id";
+    process.env.EBAY_SELL_CLIENT_SECRET = "secret";
+    process.env.EBAY_SELL_RUNAME = "runame";
+    process.env.TOKEN_ENCRYPTION_KEY = process.env.TOKEN_ENCRYPTION_KEY || "k".repeat(40);
+    delete process.env.EBAY_REQUIRE_STATE;
+    const app = express();
+    app.use(express.json());
+    registerEbayExportRoute(app);
+    await new Promise<void>((ok) => { server = app.listen(0, "127.0.0.1", () => ok()); });
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+  after(() => {
+    for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    server?.close();
+  });
+
+  const stateFor = async (deviceId: string) => new URL(((await (await fetch(`${base}/ebay/connect-url?deviceId=${deviceId}`)).json()) as any).url).searchParams.get("state")!;
+  const callback = async (body: unknown) => (await fetch(`${base}/ebay/callback`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })).json() as Promise<any>;
+
+  test("a code with no state is refused", async () => {
+    assert.equal((await callback({ deviceId: "device-aaaa-1111", code: "x" })).error, "bad-state");
+  });
+
+  test("a made-up state is refused", async () => {
+    assert.equal((await callback({ deviceId: "device-aaaa-1111", code: "x", state: "f".repeat(32) })).error, "bad-state");
+  });
+
+  test("a state made for ANOTHER device is refused (and used up)", async () => {
+    const s = await stateFor("victim-device-1111");
+    assert.equal((await callback({ deviceId: "attacker-device-2222", code: "x", state: s })).error, "bad-state");
+    assert.equal((await callback({ deviceId: "victim-device-1111", code: "x", state: s })).error, "bad-state", "it was used up by the failed try");
+  });
+
+  test("the right state passes the check (the eBay exchange itself then fails here, offline), and works once", async () => {
+    const s = await stateFor("device-bbbb-2222");
+    const first = await callback({ deviceId: "device-bbbb-2222", code: "x", state: s });
+    assert.equal(first.error, "oauth-failed", "it got past the state check and on to eBay");
+    assert.equal((await callback({ deviceId: "device-bbbb-2222", code: "x", state: s })).error, "bad-state");
+  });
+
+  test("EBAY_REQUIRE_STATE=off lets an older app build (no state) through to eBay", async () => {
+    process.env.EBAY_REQUIRE_STATE = "off";
+    assert.equal((await callback({ deviceId: "device-cccc-3333", code: "x" })).error, "oauth-failed");
+    delete process.env.EBAY_REQUIRE_STATE;
   });
 });

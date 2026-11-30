@@ -103,7 +103,7 @@ export default function registerAuthRoutes(app: Express) {
       });
     }
 
-    const result = review ? checkReviewCode(req.body?.code) : checkCode(email, req.body?.code);
+    const result = review ? checkReviewCode(req.body?.code, Date.now(), process.env, network) : checkCode(email, req.body?.code);
     if (review) console.log(result.ok ? "[review] the review account signed in" : `[review] a wrong code was tried on the review account (${result.reason})`);
     if (!result.ok) {
       const messages = {

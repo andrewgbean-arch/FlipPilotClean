@@ -70,31 +70,66 @@ export function isReviewEmail(email: string, env: Env = process.env): boolean {
   return reviewAccount(env)?.email === email;
 }
 
-let recentWrong: number[] = [];
-let shutUntil = 0;
+// Two layers. Each NETWORK gets five wrong tries in half an hour, then is shut for half an hour (so one person typing wrong
+// codes shuts themselves out and nobody else). On top of that a backstop for the account as a whole: GLOBAL_WRONG_TRIES wrong
+// tries from ANY networks in half an hour shut it for everyone, which is what stops a guesser who has many addresses (a
+// six-digit code has a million possibilities: at 50 wrong tries per half hour that is more than 400 days). Until 30 Nov 2026 the
+// five-try limit was the account's alone, so anyone could lock the Play reviewers out for half an hour with five wrong codes.
+const GLOBAL_WRONG_TRIES = 50;
+const MAX_NETWORKS = 5000;
+type Attempts = { recentWrong: number[]; shutUntil: number };
+const byNetwork = new Map<string, Attempts>();
+let globalWrong: number[] = [];
+let globalShutUntil = 0;
 
-/** Checks the code a reviewer typed. Wrong five times in half an hour: shut for half an hour, whatever is typed. */
-export function checkReviewCode(code: unknown, now = Date.now(), env: Env = process.env): CodeResult {
+/**
+ * Checks the code a reviewer typed. `network` is the caller's network (utils/clientAddress.ts networkOf); with none the
+ * tries are counted together as one unknown caller. Five wrong from one network in half an hour shuts that network for half
+ * an hour, whatever it types; fifty wrong from all networks shuts everyone.
+ */
+export function checkReviewCode(code: unknown, now = Date.now(), env: Env = process.env, network?: string | null): CodeResult {
   const review = reviewAccount(env);
   if (!review) return { ok: false, reason: "expired" };
-  if (now < shutUntil) return { ok: false, reason: "locked" };
+  if (now < globalShutUntil) return { ok: false, reason: "locked" };
+
+  const key = network || "unknown";
+  const mine = byNetwork.get(key) ?? { recentWrong: [], shutUntil: 0 };
+  if (now < mine.shutUntil) return { ok: false, reason: "locked" };
 
   const given = typeof code === "string" ? code.trim() : "";
   if (/^\d{6}$/.test(given) && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(review.code))) {
-    recentWrong = [];
+    byNetwork.delete(key);
     return { ok: true };
   }
 
-  recentWrong = [...recentWrong.filter((t) => t > now - WINDOW_MS), now];
-  if (recentWrong.length >= WRONG_TRIES) {
-    recentWrong = [];
-    shutUntil = now + WINDOW_MS;
+  globalWrong = [...globalWrong.filter((t) => t > now - WINDOW_MS), now];
+  if (globalWrong.length >= GLOBAL_WRONG_TRIES) {
+    globalWrong = [];
+    globalShutUntil = now + WINDOW_MS;
     return { ok: false, reason: "locked" };
   }
-  return { ok: false, reason: "wrong", attemptsLeft: WRONG_TRIES - recentWrong.length };
+
+  mine.recentWrong = [...mine.recentWrong.filter((t) => t > now - WINDOW_MS), now];
+  if (mine.recentWrong.length >= WRONG_TRIES) {
+    mine.recentWrong = [];
+    mine.shutUntil = now + WINDOW_MS;
+    remember(key, mine, now);
+    return { ok: false, reason: "locked" };
+  }
+  remember(key, mine, now);
+  return { ok: false, reason: "wrong", attemptsLeft: WRONG_TRIES - mine.recentWrong.length };
+}
+
+function remember(key: string, attempts: Attempts, now: number) {
+  if (byNetwork.size >= MAX_NETWORKS) {
+    for (const [k, a] of byNetwork) if (a.shutUntil <= now && a.recentWrong.every((t) => t <= now - WINDOW_MS)) byNetwork.delete(k);
+    if (byNetwork.size >= MAX_NETWORKS) return; // still full: the global backstop is what protects the account
+  }
+  byNetwork.set(key, attempts);
 }
 
 export function clearReviewAttemptsForTests() {
-  recentWrong = [];
-  shutUntil = 0;
+  byNetwork.clear();
+  globalWrong = [];
+  globalShutUntil = 0;
 }

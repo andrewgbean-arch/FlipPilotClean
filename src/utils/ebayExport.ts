@@ -36,15 +36,17 @@ export async function connectEbay(): Promise<{ ok: boolean; message?: string }> 
     return { ok: false, message: "eBay sign-in was cancelled." };
   }
 
-  const code = new URL(result.url).searchParams.get("code");
+  const back = new URL(result.url).searchParams;
+  const code = back.get("code");
   if (!code) {
     return { ok: false, message: "eBay didn't send back an authorisation code. Please try again." };
   }
 
+  // eBay hands back the state it was given: the server uses it to check this sign-in is the one it started for this phone.
   const callbackRes = await fetch(`${BASE_URL}/ebay/callback`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ deviceId, code }),
+    body: JSON.stringify({ deviceId, code, state: back.get("state") ?? undefined }),
   });
   const callbackData = await callbackRes.json();
   return callbackData?.ok
