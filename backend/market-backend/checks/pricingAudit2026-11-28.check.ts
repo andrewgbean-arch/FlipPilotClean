@@ -2,7 +2,7 @@
 // Pins the pricing fixes from the 28 Nov 2026 audit. Nothing real is called.
 import "./tempDataDir";
 import { dropBookCategory, isBulkListing, isInBookCategory, isNotTheItem, listingUnits, priceForPack, statesItsOwnSize } from "../bulkListingFilter";
-import { parseListedPrice, parseAiPriceReply } from "../fetchMarketData";
+import { isLonelyShopPrice, parseListedPrice, parseAiPriceReply } from "../fetchMarketData";
 import { NOT_COMPARABLE } from "../../vehicle-pricing/estimateVehiclePrice";
 
 let fail = 0;
@@ -67,6 +67,22 @@ eq("...but not when most of what came back is books (a search for a book)", drop
 eq("...nor when the search says it is for a book", dropBookCategory("Philips Airfryer Cookbook", [book, fryer, fryer, fryer]), false);
 eq("nothing to drop when there are no books", dropBookCategory("Philips Airfryer XXL", [fryer, fryer]), false);
 eq("no results is not an error", dropBookCategory("x", []), false);
+
+// One shop listing far above the AI's and eBay's new price is not a shelf price (30 Nov, real Google result for the Ninja AF300UK: one listing at 1025.68)
+eq("Ninja AF300UK: one listing at 1025.68 against AI 99.99 and eBay new 127.87", isLonelyShopPrice({ avg: 1025.68, count: 1 }, 99.99, 127.87), true);
+eq("...but two listings are not a lone one", isLonelyShopPrice({ avg: 1025.68, count: 2 }, 99.99, 127.87), false);
+eq("...nor is one listing that roughly agrees", isLonelyShopPrice({ avg: 160, count: 1 }, 99.99, 127.87), false);
+eq("...nor when the AI has no opinion (an expensive item nobody has heard of keeps its one shop price)", isLonelyShopPrice({ avg: 1025.68, count: 1 }, null, 127.87), false);
+eq("...nor when eBay has no new listings", isLonelyShopPrice({ avg: 1025.68, count: 1 }, 99.99, null), false);
+eq("no Google result at all", isLonelyShopPrice(null, 99.99, 127.87), false);
+// The 17 other real recordings (Google counts 3 to 38) must all keep their shop price
+const REAL: [string, number, number, number, number][] = [
+  ["PS5 Slim", 889.58, 12, 399.99, 579.78], ["Soundbar", 367, 3, 299, 22.49], ["Canon 2000D", 449, 30, 399, 315], ["KitchenAid", 549, 3, 399.99, 347.99],
+  ["Airfryer XXL", 89.99, 32, 199.99, 52.83], ["AirPods Pro 2", 146.3, 11, 249, 93.29], ["iPhone 12 Pro", 279.99, 31, 599, 256.04], ["PS5 Pro", 1026.7, 18, 499.99, 877.84],
+  ["Airwrap", 435, 38, 399.99, 257.74], ["Instant Pot", 146, 30, 89.99, 133.05], ["Xbox S", 429.99, 27, 249.99, 505.79], ["Switch OLED", 260.7, 30, 319.99, 234.63],
+  ["DeWalt", 142.95, 19, 150, 48.79], ["Meaco", 439.95, 16, 199.99, 161.55], ["iPhone 12", 257.99, 36, 399, 161.99], ["S21 Ultra", 286, 30, 999, 204.7], ["Fenix 7", 526, 8, 599.99, 449.1],
+];
+for (const [name, avg, count, ai, eb] of REAL) eq(name + ": real shop price kept", isLonelyShopPrice({ avg, count }, ai, eb), false);
 
 console.log(fail ? fail + " FAILED" : "ALL PASS");
 process.exit(fail ? 1 : 0);
